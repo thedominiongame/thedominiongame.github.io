@@ -1038,12 +1038,13 @@ function botBestSlot(b,d){
 function botThink(b){
   const s=G.storm;
   /* targets */
-  const sight=35+b.skill*45;
+  const armed=b.inv.some(i=>i&&i.k==='w');
+  const sight=armed?24+b.skill*36:7;
   if(b.tgt&&(!live(b.tgt)||Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y)>sight*1.4))b.tgt=null;
   if(!b.tgt||Math.random()<.15){
     let best=null,bd=sight;
     for(const o of G.ents){if(o===b||!live(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bd&&los(b,o)){bd=d;best=o}}
-    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=.75-b.skill*.55+Math.random()*.2}
+    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=1-b.skill*.7+Math.random()*.3}
   }
   if(b.tgt){botBestSlot(b,Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y));if(!b.inv.some(i=>i&&i.k==='w')&&Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y)>12)b.tgt=null}
   /* storm first */
@@ -1425,7 +1426,7 @@ async function endMatch(win){
     const st=P.stats;await save({coins:P.coins+coins,stats:{matches:st.matches+1,wins:st.wins+(win?1:0),kills:st.kills+me.kills}});
   },win?1800:2200);
 }
-window.DR={get G(){return G}};
+window.DR={get G(){return G},mouse(l,r){ml=!!l;mr=!!r;if(l)mlTap=true},key(c,on){on?(keys.add(c),taps.add(c)):keys.delete(c)}};
 boot();
 }
 </script>
