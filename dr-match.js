@@ -469,6 +469,11 @@ addEventListener('mousemove',e=>{
   if(G.ew){const w=G.ew;w.x+=e.movementX;w.y+=e.movementY;const l=Math.hypot(w.x,w.y);if(l>80){w.x*=80/l;w.y*=80/l}
     const sel=l>18?(Math.round(Math.atan2(w.y,w.x)/(Math.PI/2))+5)%4:w.sel;if(sel!==w.sel){w.sel=sel;drawWheel();SFX.hover()}return}
   if(!locked&&!(dragging||noLock&&ml))return;
+  /* browsers sometimes report one giant fake jump while the mouse is locked: skip those */
+  const mx=e.movementX,my=e.movementY,mag=Math.hypot(mx,my),now=performance.now();
+  if(now-lockAt<150)return;
+  if(mag>Math.max(350,mouseAvg*10)){mouseAvg=mouseAvg*.8+Math.min(mag,120)*.2;return}
+  mouseAvg=mouseAvg*.8+mag*.2;
   const s=S().sens*(G.scope?.4:1)*.0021;
   G.yaw+=e.movementX*s;G.pitch=clamp(G.pitch+(S().invertY?-1:1)*e.movementY*s,-1.35,1.35);
 });
@@ -481,12 +486,14 @@ function playWheel(i){G.ew=null;$('#ewheel').hidden=true;const id=(P.wheel||[])[
   if(!id){toast('That slot is empty. Add emotes to your wheel in the Locker.');return}
   if(!live(me)||!me.onG||me.sky||me.inBus)return;me.emote=id;me.emT=0;me.emBeat=0;me.emK=0;G.build=null;G.edit=null;ml=false}
 $('#ewheel').addEventListener('mousedown',e=>{const b=e.target.closest('[data-ew]');if(b){e.stopPropagation();playWheel(+b.dataset.ew)}});
-function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let lockAt=0,mouseAvg=10;
+/* raw mouse input (no Windows acceleration) also stops most of the fake jumps; fall back if the browser can't do it */
+function lock(){try{const p=cv.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(()=>{try{const q=cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(e){}})}catch(e){try{cv.requestPointerLock()}catch(e2){}}}
 function lockFail(){lockFails++;if(lockFails>=3&&!noLock){noLock=true;toast('Mouse lock is blocked on this computer. Hold the right mouse button and drag to look around.')}}
 document.addEventListener('pointerlockerror',lockFail);
 document.addEventListener('pointerlockchange',()=>{
   locked=document.pointerLockElement===cv;
-  if(locked)lockFails=0;
+  if(locked){lockFails=0;lockAt=performance.now();mouseAvg=10}
   if(!locked&&inMatch()&&!G.over&&$('#mapo').hidden&&!noLock)pause(true);
 });
 function pause(on){
