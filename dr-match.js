@@ -868,7 +868,8 @@ function updateFlare(dt){
   el.style.opacity=flareVis.toFixed(3);el.style.setProperty('--x',sx+'px');el.style.setProperty('--y',sy+'px');
   const gs=el.querySelectorAll('.fg');const ks=[0,.55,.95,1.35,1.75];gs.forEach((g,i)=>{g.style.left=(sx+(cx-sx)*ks[i]*2)+'px';g.style.top=(sy+(cy-sy)*ks[i]*2)+'px'});
 }
-const tmpV3=new THREE.Vector3();, trophy + dance, fireworks, light beam, confetti ================= */
+const tmpV3=new THREE.Vector3();
+/* ================= victory: cinematic camera, trophy + dance, fireworks, light beam, confetti ================= */
 function startVictory(){
   const me=G.me;G.vic={t:0,fw:[],next:.15,face:me.a,beat:0,k:0};G.build=null;G.edit=null;G.scope=false;ml=mr=false;
   me.emote='trophy';me.emT=0;
