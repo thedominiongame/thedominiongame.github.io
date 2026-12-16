@@ -268,7 +268,14 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}{grid-template-columns:minmax(0,1fr);align-content:end}.pcol{display:none}.skinlabel{display:none}.lockerlay{grid-template-columns:minmax(0,1fr)}.lockerlay .spacer{height:45vh}.top .brand .wm{display:none}.tierchip{display:none}}
 @media (max-width:700px){.vit{width:46vw}.mm{width:140px}#mini{width:140px;height:140px}.slot{width:50px;height:50px}#builds{display:none}}
 /* ===== touch controls ===== */
-body.touch,body.touch #game{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body.touch #game{touch-action:none}
+body.touch #scr{-webkit-overflow-scrolling:touch}
+@media (max-height:520px){.top{min-height:48px}#lnav button{min-height:48px;font-size:14px;padding:0 10px}#scr{inset:48px 0 0 0}
+.playlay{grid-template-columns:minmax(240px,300px) 1fr minmax(240px,320px);gap:12px;padding:10px;align-items:start}
+.modeart{height:44px;margin-bottom:10px}.mode{padding:0 16px 16px}.mode h2{font-size:20px;margin-bottom:4px}.mode p{font-size:13px}
+.pcard{padding:14px}.stats div{padding:6px 8px}.stats b{font-size:18px}.tier{width:46px;height:46px}.tier b{font-size:18px}.skinlabel h2{font-size:22px}}
+@media (max-height:520px) and (max-width:900px){.playlay{grid-template-columns:1fr minmax(240px,300px)}.playlay>.pcol{display:none}.skinlabel{display:none}.modecol{grid-column:2}.mode p.muted{display:none}}
 #touch{position:absolute;inset:0;z-index:3;font-family:"Chakra Petch",sans-serif}
 #touch.off{pointer-events:none}#touch.off>*:not(.trot){opacity:0}
 .tlook{position:absolute;inset:0}
@@ -409,7 +416,7 @@ window.FIREBASE_CONFIG = {
 <script src="dr-match.js?v=14"></script>
 <script src="dr-net.js?v=14"></script>
 <script src="dr-lobby.js?v=15"></script>
-<script src="dr-touch.js?v=1"></script>
+<script src="dr-touch.js?v=2"></script>
 <script>boot();</script>
 </body>
 </html>
