@@ -1,4 +1,4 @@
-/* Dominion Royale: the match. Players, bots, combat, controls, camera, rendering and HUD. */
+﻿/* Dominion Royale: the match. Players, bots, combat, controls, camera, rendering and HUD. */
 'use strict';
 let G=null,uid=0;
 const PH=[{w:70,s:50,r:150,d:1},{w:50,s:40,r:95,d:1},{w:45,s:35,r:60,d:2},{w:35,s:30,r:36,d:4},{w:30,s:25,r:18,d:6},{w:20,s:25,r:8,d:8},{w:15,s:25,r:0,d:10}];
@@ -508,7 +508,7 @@ function groundTexture(){
 let GROUND_C=null;
 function initThree(){
   const hi=S().quality!=='low';
-  if(!renderer){renderer=new THREE.WebGLRenderer({canvas:cv,antialias:hi,powerPreference:'high-performance'});renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.type=THREE.PCFSoftShadowMap}
+  if(!renderer){renderer=new THREE.WebGLRenderer({canvas:cv,antialias:hi,powerPreference:'high-performance'});renderer.shadowMap.type=THREE.PCFSoftShadowMap}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,hi?1.5:1));renderer.shadowMap.enabled=hi;
   scene=G.scene=new THREE.Scene();
   const SKY='#9fc7ea';scene.fog=new THREE.Fog(SKY,90,420);
@@ -529,7 +529,7 @@ function initThree(){
   if(hi){sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-70;sc.right=70;sc.top=70;sc.bottom=-70;sc.near=1;sc.far=400;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03}
   /* ground with sunken water */
   if(!GROUND_C)GROUND_C=groundTexture();
-  const gt=new THREE.CanvasTexture(GROUND_C);gt.anisotropy=renderer.capabilities.getMaxAnisotropy();gt.encoding=THREE.sRGBEncoding;
+  const gt=new THREE.CanvasTexture(GROUND_C);gt.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const gg=new THREE.PlaneGeometry(WS,WS,160,160);gg.rotateX(-Math.PI/2);gg.translate(WS/2,0,WS/2);
   const gp=gg.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);if(groundAt(x,z)===0)gp.setY(i,-.9)}gg.computeVertexNormals();
   const ground=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({map:gt}));ground.receiveShadow=hi;scene.add(ground);
@@ -591,7 +591,7 @@ function buildPieceMeshes(hi){
   pieceGeos();O.pm={};
   const count={};for(const p of PC.values()){const k=p.mat+(p.kind==='wall'?'W':p.kind==='floor'?'F':p.kind==='ramp'?'R':'C');count[k]=(count[k]||0)+1}
   for(const m of['wood','brick','metal']){
-    const tex=matTex(m);tex.encoding=THREE.sRGBEncoding;const mat=new THREE.MeshLambertMaterial({map:tex});O.pm[m]={};
+    const tex=matTex(m);const mat=new THREE.MeshLambertMaterial({map:tex});O.pm[m]={};
     for(const t of['W','w','F','f','R','C']){
       const cap=(t==='w'||t==='f')?9*300:(count[m+t]||0)+(t==='W'?700:t==='F'?500:t==='R'?400:250);
       const im=new THREE.InstancedMesh(PGEO[t],mat,cap);im.frustumCulled=false;im.castShadow=hi;im.receiveShadow=hi;
@@ -830,13 +830,13 @@ function hud(dt){
   else ub.hidden=true;
   const c=$('#center'),B=S().binds;
   if(me.inBus&&me.alive)c.innerHTML=`<b>Press ${keyName(B.jump)} or click to jump</b><small>${G.bus.d<25?'Get ready...':'Open the map with '+keyName(B.map)+' to pick where to land'}</small>`;
-  else if(me.sky)c.innerHTML=me.glide?'<small>Gliding · steer with '+keyName(B.up)+keyName(B.left)+keyName(B.down)+keyName(B.right)+'</small>':`<small>Skydiving · glider opens near the ground, or press ${keyName(B.jump)}</small>`;
-  else if(G.edit)c.innerHTML=`<small>${G.edit.p.kind==='ramp'?'Click to turn the ramp':S().edit==='simple'?'Click a square to cut it out (bottom squares make a door)':'Click squares to pick them, then '+keyName(B.edit)+' to confirm'} · ${keyName(B.reload)} reset · ${keyName(B.edit)} done</small>`;
+  else if(me.sky)c.innerHTML=me.glide?'<small>Gliding Â· steer with '+keyName(B.up)+keyName(B.left)+keyName(B.down)+keyName(B.right)+'</small>':`<small>Skydiving Â· glider opens near the ground, or press ${keyName(B.jump)}</small>`;
+  else if(G.edit)c.innerHTML=`<small>${G.edit.p.kind==='ramp'?'Click to turn the ramp':S().edit==='simple'?'Click a square to cut it out (bottom squares make a door)':'Click squares to pick them, then '+keyName(B.edit)+' to confirm'} Â· ${keyName(B.reload)} reset Â· ${keyName(B.edit)} done</small>`;
   else if(G.center.t>0){G.center.t-=dt;c.innerHTML=`<b>${esc(G.center.txt)}</b>`}
   else c.innerHTML='';
   const pr=$('#prompt'),grounded=!me.inBus&&!me.sky,ch=grounded&&nearChest(me,2.4),dr=!ch&&grounded&&nearDrop(me,2);
   if(ch){pr.hidden=false;pr.innerHTML=`<kbd>${keyName(B.use)}</kbd>Hold to open ${ch.rare?'<span style="color:var(--legendary)">rare chest</span>':'chest'}`}
-  else if(dr&&dr.it.k!=='m'){pr.hidden=false;const ri2=itemRar(dr.it);pr.innerHTML=`<div class="icard" style="--rc:${RC[ri2]}">${itemIcon(dr.it)}<div><b>${esc(itemName(dr.it))}${dr.it.k==='h'&&dr.it.n>1?' x'+dr.it.n:''}</b><span>${RNAME[ri2]}${dr.it.k==='w'?' · '+W[dr.it.id].cls:''}</span></div></div><kbd>${keyName(B.use)}</kbd>${hasRoom(me,dr.it)?'Pick up':'Swap'}`}
+  else if(dr&&dr.it.k!=='m'){pr.hidden=false;const ri2=itemRar(dr.it);pr.innerHTML=`<div class="icard" style="--rc:${RC[ri2]}">${itemIcon(dr.it)}<div><b>${esc(itemName(dr.it))}${dr.it.k==='h'&&dr.it.n>1?' x'+dr.it.n:''}</b><span>${RNAME[ri2]}${dr.it.k==='w'?' Â· '+W[dr.it.id].cls:''}</span></div></div><kbd>${keyName(B.use)}</kbd>${hasRoom(me,dr.it)?'Pick up':'Swap'}`}
   else pr.hidden=true;
   const sig=me.sel+'|'+me.inv.map(i=>i?i.id+i.rar+(i.n||'')+(i.pool!==undefined?Math.ceil(i.pool):''):'-').join(',')+'|'+G.build;
   if(sig!==lastBar){lastBar=sig;$('#bar').innerHTML=[0,1,2,3,4,5].map(i=>{const x=i?me.inv[i]:null;if(i&&!x)return `<div class="slot${me.sel===i&&!G.build?' on':''}"><span class="n">${i}</span></div>`;const rc=RC[itemRar(x)];return `<div class="slot${me.sel===i&&!G.build?' on':''}" style="--rc:${rc}"><span class="n">${i||keyName(B.pickaxe)}</span>${itemIcon(x)}${x&&x.k==='h'?`<span class="c">${x.id==='tank'?Math.ceil(x.pool):x.n}</span>`:''}</div>`}).join('')}
@@ -849,8 +849,8 @@ function hud(dt){
     $('#stormT').innerHTML=s.state==='wait'?`Storm closes in <b>${mm}:${ss}</b>`:s.state==='shrink'?`<b style="color:#c58bff">Storm closing ${mm}:${ss}</b>`:'Final circle';
     G.feed.forEach(f=>f.t-=.15);G.feed=G.feed.filter(f=>f.t>0);$('#feed').innerHTML=G.feed.map(f=>`<div>${f.h}</div>`).join('');
     drawMap($('#mini'),false);
-    $('#modeTag').textContent=G.edit?'Editing':G.build?'Building: '+G.build+' · '+me.mat:'';$('#modeTag').hidden=!G.edit&&!G.build;
-    const dirs=['E','SE','S','SW','W','NW','N','NE'];const deg=((G.yaw*180/Math.PI)%360+360)%360;$('#compass').textContent=dirs[Math.round(deg/45)%8]+' '+Math.round((deg+90)%360)+'°';
+    $('#modeTag').textContent=G.edit?'Editing':G.build?'Building: '+G.build+' Â· '+me.mat:'';$('#modeTag').hidden=!G.edit&&!G.build;
+    const dirs=['E','SE','S','SW','W','NW','N','NE'];const deg=((G.yaw*180/Math.PI)%360+360)%360;$('#compass').textContent=dirs[Math.round(deg/45)%8]+' '+Math.round((deg+90)%360)+'Â°';
   }
   const box=$('#nums');let h='';
   for(let i=G.nums.length-1;i>=0;i--){const n=G.nums[i];n.t-=dt;n.h+=dt*1.4;if(n.t<=0){G.nums.splice(i,1);continue}V3.set(n.x,n.h,n.y).project(cam);if(V3.z>1)continue;h+=`<div class="dmg${n.big?' big':''}" style="left:${(V3.x+1)/2*innerWidth}px;top:${(1-V3.y)/2*innerHeight}px;color:${n.c};opacity:${Math.min(1,n.t*2)}">${n.v}</div>`}

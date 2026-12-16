@@ -1,4 +1,4 @@
-/* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
+﻿/* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
 'use strict';
 const OFFLINE=new URLSearchParams(location.search).has('offline');
 let ref=null,P=null,onlineMode=false,rebinding=null,tab='play';
@@ -73,8 +73,8 @@ function buyPass(){
 /* ================= thumbnails ================= */
 let TR=null,TS=null,TC=null;const THUMB={};
 function thumbSetup(){
-  if(TR)return;TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setSize(240,300);TR.outputEncoding=THREE.sRGBEncoding;TR.toneMapping=THREE.ACESFilmicToneMapping;TR.toneMappingExposure=1.15;
-  TS=new THREE.Scene();TS.add(new THREE.HemisphereLight('#ffffff','#40303a',.9));const k=new THREE.DirectionalLight('#ffffff',1.4);k.position.set(3,4,4);TS.add(k);const rim=new THREE.DirectionalLight('#ff8080',.9);rim.position.set(-3,2,-3);TS.add(rim);
+  if(TR)return;TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setSize(240,300);
+  TS=new THREE.Scene();TS.add(new THREE.HemisphereLight('#ffffff','#40303a',.75));const k=new THREE.DirectionalLight('#ffffff',1.4);k.position.set(3,4,4);TS.add(k);const rim=new THREE.DirectionalLight('#ff8080',.9);rim.position.set(-3,2,-3);TS.add(rim);
   TC=new THREE.PerspectiveCamera(26,240/300,.1,50);
 }
 function thumb(kind,id){
@@ -91,21 +91,21 @@ function thumb(kind,id){
 let LR=null,LS=null,LCam=null,LChar=null,LRaf=0,LT=0,dragRot=0,dragging3=false,lastX=0,LCharId='',camT={x:1.2,y:1.15,z:5.2,lx:1.2,ly:1},camN={x:1.2,y:1.15,z:5.2,lx:1.2,ly:1},LParts=null,LShip=null,LGlider=null;
 function initLobby3D(){
   if(LR)return;
-  const c=$('#lcv');LR=new THREE.WebGLRenderer({canvas:c,antialias:true});LR.setPixelRatio(Math.min(devicePixelRatio||1,1.75));LR.outputEncoding=THREE.sRGBEncoding;LR.toneMapping=THREE.ACESFilmicToneMapping;LR.toneMappingExposure=1.1;LR.shadowMap.enabled=true;LR.shadowMap.type=THREE.PCFSoftShadowMap;
+  const c=$('#lcv');LR=new THREE.WebGLRenderer({canvas:c,antialias:true});LR.setPixelRatio(Math.min(devicePixelRatio||1,1.75));LR.shadowMap.enabled=true;LR.shadowMap.type=THREE.PCFSoftShadowMap;
   LS=new THREE.Scene();LS.background=new THREE.Color('#14080b');LS.fog=new THREE.Fog('#14080b',14,46);
   LCam=new THREE.PerspectiveCamera(32,1,.1,200);
-  LS.add(new THREE.HemisphereLight('#ffd9dc','#1a0b0e',.55));
-  const key=new THREE.SpotLight('#fff1e6',2.2,30,.5,.6,1);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);LS.add(key);LS.add(key.target);
-  const rimR=new THREE.PointLight('#ff2a3a',3.5,12);rimR.position.set(-2.5,2.6,-2);LS.add(rimR);
+  LS.add(new THREE.HemisphereLight('#ffe6e8','#2a1418',.6));
+  const key=new THREE.SpotLight('#fff1e6',1.25,30,.55,.6,1);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);LS.add(key);LS.add(key.target);
+  const rimR=new THREE.PointLight('#ff2a3a',2.2,10);rimR.position.set(-2.5,2.6,-2);LS.add(rimR);
   const rimB=new THREE.PointLight('#5aa0ff',1.6,10);rimB.position.set(2.8,2,-2.2);LS.add(rimB);
   /* platform */
   const plat=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.65,.32,48),new THREE.MeshStandardMaterial({color:'#1d1a20',metalness:.6,roughness:.35}));plat.position.y=-.16;plat.receiveShadow=true;LS.add(plat);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.52,.035,8,64),new THREE.MeshStandardMaterial({color:'#e5383b',emissive:'#e5383b',emissiveIntensity:2.2}));ring.rotation.x=Math.PI/2;ring.position.y=.005;LS.add(ring);
-  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.2,.012,6,64),new THREE.MeshStandardMaterial({color:'#ff8a8c',emissive:'#ff5a5d',emissiveIntensity:1.5}));ring2.rotation.x=Math.PI/2;ring2.position.y=.01;LS.add(ring2);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.52,.035,8,64),new THREE.MeshStandardMaterial({color:'#e5383b',emissive:'#e5383b',emissiveIntensity:.9}));ring.rotation.x=Math.PI/2;ring.position.y=.005;LS.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.2,.012,6,64),new THREE.MeshStandardMaterial({color:'#ff8a8c',emissive:'#ff5a5d',emissiveIntensity:.6}));ring2.rotation.x=Math.PI/2;ring2.position.y=.01;LS.add(ring2);
   const floorT=new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');const g=x.createRadialGradient(256,256,20,256,256,256);g.addColorStop(0,'#3a1218');g.addColorStop(.5,'#1d0a0e');g.addColorStop(1,'#14080b');x.fillStyle=g;x.fillRect(0,0,512,512);x.strokeStyle='rgba(229,56,59,.12)';x.lineWidth=1;for(let i=0;i<=512;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,512);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(512,i);x.stroke()}return cv})());
   const floor=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshStandardMaterial({map:floorT,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.32;floor.receiveShadow=true;LS.add(floor);
   /* mountains + sky glow */
-  const glow=new THREE.Mesh(new THREE.PlaneGeometry(120,40),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=256;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#14080b');g.addColorStop(.6,'#5a1018');g.addColorStop(1,'#e5383b');x.fillStyle=g;x.fillRect(0,0,8,256);return cv})()),fog:false}));glow.position.set(0,6,-30);LS.add(glow);
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(120,40),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=256;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#14080b');g.addColorStop(.55,'#3a0a10');g.addColorStop(1,'#9a1c24');x.fillStyle=g;x.fillRect(0,0,8,256);return cv})()),fog:false}));glow.position.set(0,6,-30);LS.add(glow);
   const mtnM=new THREE.MeshStandardMaterial({color:'#2a0d12',roughness:1,flatShading:true});
   for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*4,4+Math.random()*7,5),mtnM);m.position.set(-34+i*5.2+Math.random()*2,-.5,-22-Math.random()*6);LS.add(m)}
   /* floating embers */
@@ -132,7 +132,7 @@ function setLobbyChar(id){
 function gunModelL(){/* a pickaxe in the lobby */const g=new THREE.Group(),m=(geo,c,x)=>{const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,metalness:.4,roughness:.4}));o.position.x=x;g.add(o)};m(new THREE.BoxGeometry(.85,.06,.06),'#8a6a46',.3);m(new THREE.BoxGeometry(.08,.1,.55),'#c9ccd3',.72);return g}
 function setCamFor(t){
   const narrow=innerWidth<900;
-  if(t==='play')camT=narrow?{x:0,y:1.6,z:6.6,lx:0,ly:1.6}:{x:1.25,y:1.15,z:5.3,lx:1.25,ly:1};
+  if(t==='play')camT=narrow?{x:0,y:1.6,z:6.6,lx:0,ly:1.6}:{x:0,y:1.3,z:5.4,lx:0,ly:1};
   else if(t==='locker')camT=narrow?{x:0,y:1.7,z:7,lx:0,ly:1.7}:{x:-1.5,y:1.1,z:5,lx:-1.5,ly:.95};
   else camT={x:0,y:1.6,z:8.5,lx:0,ly:1.3};
 }
@@ -186,17 +186,17 @@ function renderTab(){
     const sk=SK[P.skin];
     scr.innerHTML=`<div class="playlay">
 <div class="pcol">
-  <div class="glass pcard"><p class="eyebrow">Season 1 · Crimson Dawn</p><h2>${esc(P.name)}</h2>
+  <div class="glass pcard"><p class="eyebrow">Season 1 Â· Crimson Dawn</p><h2>${esc(P.name)}</h2>
     <div class="tierrow"><div class="tier"><span>Tier</span><b>${t}</b></div><div class="xpb"><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small>${t>=BP_TIERS?'Max tier!':into+' / '+XP_TIER+' XP to tier '+(t+1)}</small></div></div>
     <div class="stats"><div><b>${st.wins}</b><span>Wins</span></div><div><b>${st.matches}</b><span>Matches</span></div><div><b>${st.kills}</b><span>Eliminations</span></div></div>
-    <button class="btn dim sm" data-go="pass">${P.bp.prem?'View battle pass':'Get the battle pass · '+BP_PRICE+' coins'}</button></div>
+    <button class="btn dim sm" data-go="pass">${P.bp.prem?'View battle pass':'Get the battle pass Â· '+BP_PRICE+' coins'}</button></div>
 </div>
 <div class="skinlabel"><span>${rtag(sk.rar)}</span><h2>${esc(sk.name)}</h2><p>Drag to spin</p></div>
 <div class="modecol">
-  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo · Battle royale</p><h2>You vs 50 bots</h2>
+  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo Â· Battle royale</p><h2>You vs 50 bots</h2>
   <p class="muted">Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.</p>
   <button class="btn huge" id="ready">Ready up</button>
-  <p class="tiny">${onlineMode?'Signed in · progress saves to your account':'Offline · progress saves in this browser'} · Best with a mouse and keyboard</p></div>
+  <p class="tiny">${onlineMode?'Signed in Â· progress saves to your account':'Offline Â· progress saves in this browser'} Â· Best with a mouse and keyboard</p></div>
 </div></div>`;
     $('#ready').addEventListener('click',readyUp);
   }else if(tab==='locker'){
@@ -214,11 +214,11 @@ function renderTab(){
     const cell=(r,track,i)=>{if(!r)return `<div class="bpc empty"></div>`;const got=track==='f'?P.bp.cf.includes(i):P.bp.cp.includes(i),lockd=track==='p'&&!P.bp.prem;
       const rar=r.s?SK[r.s].rar:r.g?GL[r.g].rar:'common';
       const pic=r.c?`<div class="coinpic">${coinSvg(44)}<b>${r.c}</b></div>`:`<img alt="" src="${thumb(r.s?'s':'g',r.s||r.g)}">`;
-      return `<div class="bpc${got?' got':''}${lockd?' locked':''}" style="--rc:${RC[rar]}" title="${esc(rewardName(r))}">${pic}<span>${esc(rewardName(r))}</span>${got?'<i class="tick">✓</i>':lockd?'<i class="lk">🔒</i>':''}</div>`};
+      return `<div class="bpc${got?' got':''}${lockd?' locked':''}" style="--rc:${RC[rar]}" title="${esc(rewardName(r))}">${pic}<span>${esc(rewardName(r))}</span>${got?'<i class="tick">âœ“</i>':lockd?'<i class="lk">ðŸ”’</i>':''}</div>`};
     let cols='';for(let i=1;i<=BP_TIERS;i++)cols+=`<div class="bpcol${i===t?' now':''}${i<=t?' reached':''}"><div class="tnum">${i}</div>${cell(BP_FREE[i],'f',i)}${cell(BP_PREM[i],'p',i)}</div>`;
     scr.innerHTML=`<div class="wide"><div class="bphead glass"><div><p class="eyebrow">Season 1</p><h1>Crimson Dawn</h1><p class="muted">Earn XP every match to unlock tiers. Free rewards for everyone, premium rewards with the pass.</p></div>
 <div class="bpstat"><div class="tier big"><span>Tier</span><b>${t}</b></div><div><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small class="muted">${t>=BP_TIERS?'All tiers complete!':into+' / '+XP_TIER+' XP to the next tier'}</small></div>
-${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="btn" id="buyPass">Buy battle pass · ${coinSvg(18)} ${BP_PRICE}</button>`}</div></div>
+${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="btn" id="buyPass">Buy battle pass Â· ${coinSvg(18)} ${BP_PRICE}</button>`}</div></div>
 <div class="bptrack"><div class="bplabels"><div></div><div>Free</div><div>Premium</div></div><div class="bpscroll">${cols}</div></div></div>`;
     const bb=$('#buyPass');if(bb)bb.onclick=()=>{SFX.click();buyPass()};
     const sc=$('.bpscroll');sc.scrollLeft=Math.max(0,(t-3)*132);
