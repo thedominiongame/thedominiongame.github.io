@@ -328,15 +328,15 @@ let me=null;
 const thumb=(hue,shape)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="${hue}"/><path d="M0 150 70 90 130 130 200 70 260 120 320 90V200H0z" fill="#00000055"/><path d="M0 175 90 140 170 170 250 135 320 160V200H0z" fill="#00000088"/>${shape}</svg>`;
 const V={
 home:()=>`<section class="feature pad"><div class="art" data-art></div><div class="wrap">
-<span class="tag">In development</span>
-<h1>Battle royale</h1>
-<p>Ride the drop ship with 50 bots, land anywhere on a huge map, loot chests, build to survive and be the last one standing. Coins earned every match.</p>
-<button class="btn" disabled>Coming soon</button>
+<span class="tag">Early access</span>
+<h1>Dominion Royale</h1>
+<p>Ride the drop ship with 50 bots, land anywhere on a huge 3D map, loot chests, build to survive and be the last one standing. Coins earned every match.</p>
+<a class="btn" href="game.html">Play</a>
 <div class="road">
-<div class="now"><b>Round 1</b><span>Lobby, shop and saves</span></div>
-<div><b>Round 2</b><span>Map, loot and bots</span></div>
-<div><b>Round 3</b><span>Building and editing</span></div>
-<div><b>Round 4</b><span>Friends, party and chat</span></div>
+<div class="now"><b>Done</b><span>Lobby, shop and saves</span></div>
+<div class="now"><b>Done</b><span>Map, loot and bots</span></div>
+<div class="now"><b>Done</b><span>Walls, forts and editing</span></div>
+<div><b>Next</b><span>Friends, party and chat</span></div>
 </div></div></section>
 <section class="sec pad"><div class="wrap"><div class="sechead"><h2>Your library</h2><a href="#library" style="font-weight:700">See all</a></div>${libGrid()}</div></section>`,
 library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><h2>Library</h2><p>Games on your account</p></div></div>${libGrid()}</div></section>`,
@@ -356,7 +356,7 @@ account:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><di
 function libGrid(){
   const br=thumb('#3b0c12',`<path d="M120 60h80l-10 10h-60z" fill="#1a1a1f"/><ellipse cx="160" cy="58" rx="46" ry="12" fill="#1a1a1f"/><g fill="#f2f0ee"><circle cx="150" cy="96" r="3"/><circle cx="170" cy="112" r="3"/><circle cx="158" cy="130" r="3"/></g>`);
   const slot=i=>`<div class="tile locked"><div class="thumb">${thumb(['#16161a','#18151a','#15171a'][i%3],'')}</div><div class="meta"><h3>Empty slot</h3><p>Your next game goes here</p></div></div>`;
-  return `<div class="grid"><div class="tile"><div class="thumb">${br}</div><div class="meta"><h3>Battle royale</h3><p>In development · Round 1 of 4</p></div></div>${[0,1,2].map(slot).join('')}</div>`;
+  return `<div class="grid"><a class="tile" href="game.html" style="color:inherit;text-decoration:none"><div class="thumb">${br}</div><div class="meta"><h3>Dominion Royale</h3><p>Battle royale · Play now</p></div></a>${[0,1,2].map(slot).join('')}</div>`;
 }
 function route(){
   if(!me)return;
