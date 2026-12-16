@@ -98,12 +98,12 @@ function spreadDir(a,spr){
   let dx=a.dx+ux*s1+vx*s2,dy=a.dy+uy*s1+vy*s2,dz=a.dz+uz*s1+vz*s2;const l=Math.hypot(dx,dy,dz);return {dx:dx/l,dy:dy/l,dz:dz/l};
 }
 function fireWeapon(e,it){
-  const w=W[it.id],dmg=w.dmg*RM[it.rar]*(e.bot?.75:1),ai=aimInfo(e),o=ai.o;
+  const w=W[it.id],dmg=w.dmg*RM[it.rar]*(e.bot?.5:1),ai=aimInfo(e),o=ai.o;
   SFX.shot(w.cls,e===G.me?null:{x:e.x,y:e.y,h:e.h},e===G.me);
   if(e.mesh)e.mesh.flash=.06;
   if(w.proj){G.proj.push({t:'rocket',x:o.x+ai.dx*.9,y:o.y+ai.dy*.9,h:o.h+ai.dz*.9,vx:ai.dx*42,vy:ai.dy*42,vh:ai.dz*42,life:2.4,src:e,dmg});return}
   let spr=(e.aiming&&w.aspr!=null?w.aspr:w.spr)*(e.moving?1.35:1)*(e.onG?1:1.7)*(e.aiming&&w.cls!=='shotgun'?.6:1);
-  if(e.bot)spr*=2-e.skill*.8;
+  if(e.bot)spr*=2.6-e.skill*.8;
   for(let k=0;k<w.pel;k++){
     const d=spreadDir(ai,w.pel>1?spr:spr*(.4+Math.random()*.6));
     const hit=rayWorld(o.x,o.y,o.h,d.dx,d.dy,d.dz,w.range*1.4,{ignore:e});
@@ -229,7 +229,7 @@ function entTick(e,dt){
   if(w.spin){e.spin=Math.min(w.spin,e.spin+dt);if(e.spin<w.spin)return}
   if(e.fireT>0)return;
   if(it.ammo<=0){startReload(e);return}
-  it.ammo--;e.fireT=w.rate;e.useT=0;
+  it.ammo--;e.fireT=w.rate*(e.bot?1.9-e.skill*.4:1);e.useT=0;
   fireWeapon(e,it);
   if(e===G.me)G.kick=Math.min(.06,(G.kick||0)+(w.cls==='shotgun'?.05:w.cls==='rifle'?.012:.008));
   if(it.ammo<=0)startReload(e);
@@ -326,7 +326,7 @@ function botTick(b,dt){
     const dx=t.x-b.x,dy=t.y-b.y,d=Math.hypot(dx,dy);
     b.seeT+=dt;
     const it=cur(b),w=it&&it.k==='w'?W[it.id]:null,pref=w?w.pref:1.6;
-    b.errT-=dt;if(b.errT<=0){b.errT=.3+Math.random()*.4;const e=(1-b.skill)*.26+.025;b.errA=(Math.random()-.5)*2*e;b.errP=(Math.random()-.5)*e}
+    b.errT-=dt;if(b.errT<=0){b.errT=.3+Math.random()*.4;const e=(1-b.skill)*.38+.05;b.errA=(Math.random()-.5)*2*e;b.errP=(Math.random()-.5)*e}
     const want=Math.atan2(dy,dx),turn=(2.2+b.skill*6)*dt,da=angD(b.a,want);b.a+=clamp(da,-turn,turn);
     const range=w?(w.melee?3:w.range*(w.cls==='shotgun'?1:.9)):2.6;
     b.aiming=w&&w.cls==='rifle'&&d>15;
@@ -336,8 +336,8 @@ function botTick(b,dt){
     b.strafeT-=dt;if(b.strafeT<=0){b.strafeT=.6+Math.random()*1.4;b.strafe=Math.random()<.5?-1:1;if(b.onG&&b.skill>.6&&Math.random()<.3)b.vh=8.2,b.onG=false}
     const f=d>pref+3?1:d<pref-3?-.7:0,sv=b.strafe*(.4+b.skill*.6);
     mx=Math.cos(b.a)*f-Math.sin(b.a)*sv;my=Math.sin(b.a)*f+Math.cos(b.a)*sv;
-    if(b.hurtT>.9&&b.skill>.5&&b.buildCd<=0&&d>6&&b.mats.wood>=20&&Math.random()<b.skill*.6){
-      const sa=b.a;b.a=want;b.pitch=0;placeBuild(b,'wall');if(b.skill>.75&&Math.random()<.5)placeBuild(b,'ramp');b.a=sa;b.buildCd=4.2-b.skill*2.2}
+    if(b.hurtT>.9&&b.skill>.6&&b.buildCd<=0&&d>6&&b.mats.wood>=20&&Math.random()<b.skill*.35){
+      const sa=b.a;b.a=want;b.pitch=0;placeBuild(b,'wall');if(b.skill>.8&&Math.random()<.3)placeBuild(b,'ramp');b.a=sa;b.buildCd=6-b.skill*2}
     if(b.skill>.7&&w&&w.id==='blade'&&b.dash>0&&d>4&&d<9&&Math.random()<dt*2){b.dash--;for(let k=0;k<12;k++){tryMove(b,Math.cos(b.a)*.55,Math.sin(b.a)*.55)}}
   }else{
     b.seeT=0;
@@ -377,12 +377,12 @@ function botBestSlot(b,d){
 }
 function seeLine(a,b){const o=eye(a),dx=b.x-o.x,dy=b.y-o.y,dz=b.h+1.2-o.h,l=Math.hypot(dx,dy,dz);return !rayPieces(o.x,o.y,o.h,dx/l,dy/l,dz/l,l,false)}
 function botThink(b){
-  const s=G.storm,armed=b.inv.some(i=>i&&i.k==='w'),sight=armed?20+b.skill*30:7;
+  const s=G.storm,armed=b.inv.some(i=>i&&i.k==='w'),sight=armed?16+b.skill*22:6;
   if(b.tgt&&(!live(b.tgt)||Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y)>sight*1.5))b.tgt=null;
   if(!b.tgt||Math.random()<.12){
     let best=null,bd=sight;
     for(const o of G.ents){if(o===b||!live(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bd&&seeLine(b,o)){bd=d;best=o}}
-    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=1.5-b.skill*.8+Math.random()*.5}
+    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=2-b.skill*.8+Math.random()*.7}
   }
   if(b.tgt){b.losOk=seeLine(b,b.tgt);const d=Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y);botBestSlot(b,d);if(!armed&&d>12)b.tgt=null}
   const ds=Math.hypot(b.x-s.tx,b.y-s.ty),dc=Math.hypot(b.x-s.cx,b.y-s.cy);
