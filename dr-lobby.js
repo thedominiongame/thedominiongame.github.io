@@ -1,0 +1,288 @@
+/* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
+'use strict';
+const OFFLINE=new URLSearchParams(location.search).has('offline');
+let ref=null,P=null,onlineMode=false,rebinding=null,tab='play';
+const DEF_PROFILE=()=>({name:'Player',coins:0,owned:['recruit'],skin:'recruit',gliders:['standard'],glider:'standard',stats:{matches:0,wins:0,kills:0},settings:{},bp:{xp:0,prem:false,cf:[],cp:[]}});
+function normalize(d){
+  d=d||{};const p=Object.assign(DEF_PROFILE(),d);
+  p.coins=Math.max(0,Number(p.coins)||0);
+  p.owned=(Array.isArray(p.owned)?p.owned:[]).filter(id=>SK[id]);if(!p.owned.includes('recruit'))p.owned.unshift('recruit');if(!p.owned.includes(p.skin))p.skin='recruit';
+  p.gliders=(Array.isArray(p.gliders)?p.gliders:[]).filter(id=>GL[id]);if(!p.gliders.includes('standard'))p.gliders.unshift('standard');if(!p.gliders.includes(p.glider))p.glider='standard';
+  p.stats=Object.assign({matches:0,wins:0,kills:0},d.stats||{});
+  p.bp=Object.assign({xp:0,prem:false,cf:[],cp:[]},d.bp||{});
+  p.settings=Object.assign({},DEF_SET,d.settings||{});p.settings.binds=Object.assign({},DEF_BINDS,(d.settings&&d.settings.binds)||{});
+  if(p.settings.binds.fort){delete p.settings.binds.fort}
+  return p;
+}
+const S=()=>P.settings;
+function localGet(){try{return JSON.parse(localStorage.getItem('dg.royale')||'null')}catch(e){return null}}
+function localSet(){try{localStorage.setItem('dg.royale',JSON.stringify(P))}catch(e){}}
+async function save(fields){
+  Object.assign(P,fields);paintTop();
+  if(onlineMode&&ref){try{await ref.set(JSON.parse(JSON.stringify(fields)),{merge:true})}catch(e){toast("Couldn't save to your account. Check your internet.")}}
+  else localSet();
+}
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function boot(){
+  if(!HAS3){$('#boot').innerHTML="Couldn't load the 3D engine.<br>Check your internet and refresh.";return}
+  if(OFFLINE||!window.FIREBASE_CONFIG){P=normalize(localGet());return showLobby()}
+  try{
+    const v='10.12.2';
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+    if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
+    let first=true;
+    firebase.auth().onAuthStateChanged(async u=>{
+      if(!u){location.href='index.html';return}
+      if(!first)return;first=false;
+      ref=firebase.firestore().collection('players').doc(u.uid);
+      let data=null;try{const snap=await ref.get();data=snap.exists?snap.data():{name:u.displayName||'Player'}}catch(e){data=localGet()||{name:u.displayName||'Player'};toast("Couldn't reach your account. Progress may not save.")}
+      P=normalize(data);onlineMode=true;showLobby();
+    });
+  }catch(e){P=normalize(localGet());showLobby();toast('Playing offline: progress saves in this browser only.')}
+}
+
+/* ================= battle pass ================= */
+const tierOf=xp=>Math.min(BP_TIERS,Math.floor(xp/XP_TIER)+1);
+function rewardName(r){return r.c?r.c+' coins':r.s?SK[r.s].name:GL[r.g].name+' glider'}
+function giveReward(r,patch){
+  if(r.c)patch.coins=(patch.coins??P.coins)+r.c;
+  if(r.s&&!P.owned.includes(r.s))patch.owned=[...(patch.owned||P.owned),r.s];
+  if(r.g&&!P.gliders.includes(r.g))patch.gliders=[...(patch.gliders||P.gliders),r.g];
+}
+function claimAll(patch){
+  const bp=Object.assign({},P.bp,patch.bp||{}),t=tierOf(bp.xp),got=[];bp.cf=[...bp.cf];bp.cp=[...bp.cp];
+  for(let i=1;i<=t;i++){
+    if(BP_FREE[i]&&!bp.cf.includes(i)){bp.cf.push(i);giveReward(BP_FREE[i],patch);got.push(rewardName(BP_FREE[i]))}
+    if(bp.prem&&BP_PREM[i]&&!bp.cp.includes(i)){bp.cp.push(i);giveReward(BP_PREM[i],patch);got.push(rewardName(BP_PREM[i]))}
+  }
+  patch.bp=bp;return got;
+}
+async function grantXP(xp){const patch={bp:Object.assign({},P.bp,{xp:(P.bp.xp||0)+xp})};const got=claimAll(patch);await save(patch);return got}
+function buyPass(){
+  if(P.bp.prem)return;
+  const can=P.coins>=BP_PRICE;
+  openDlg(`<h2>Season 1 battle pass</h2><p class="muted">Unlock the premium track: 5 skins including Crimson Sovereign, 2 gliders and 475 coins. Rewards you've already reached unlock straight away.</p>
+<p style="margin-top:14px">${can?`Buy for <b>${BP_PRICE} coins</b>? You'll have ${(P.coins-BP_PRICE).toLocaleString()} left.`:`You need <b>${BP_PRICE-P.coins} more coins</b>. Play matches to earn them: you get up to 100 for a win.`}</p>
+<div class="row">${can?'<button class="btn" id="dOk">Buy battle pass</button>':''}<button class="btn dim" id="dNo">${can?'Cancel':'OK'}</button></div>`);
+  $('#dNo').onclick=()=>{SFX.click();closeDlg()};
+  if(can)$('#dOk').onclick=async()=>{closeDlg();SFX.buy();const patch={coins:P.coins-BP_PRICE,bp:Object.assign({},P.bp,{prem:true})};P.coins=patch.coins;const got=claimAll(patch);await save(patch);renderTab();toast('Battle pass unlocked!'+(got.length?' You got: '+got.join(', '):''))};
+}
+
+/* ================= thumbnails ================= */
+let TR=null,TS=null,TC=null;const THUMB={};
+function thumbSetup(){
+  if(TR)return;TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setSize(240,300);TR.outputEncoding=THREE.sRGBEncoding;TR.toneMapping=THREE.ACESFilmicToneMapping;TR.toneMappingExposure=1.15;
+  TS=new THREE.Scene();TS.add(new THREE.HemisphereLight('#ffffff','#40303a',.9));const k=new THREE.DirectionalLight('#ffffff',1.4);k.position.set(3,4,4);TS.add(k);const rim=new THREE.DirectionalLight('#ff8080',.9);rim.position.set(-3,2,-3);TS.add(rim);
+  TC=new THREE.PerspectiveCamera(26,240/300,.1,50);
+}
+function thumb(kind,id){
+  const key=kind+id;if(THUMB[key])return THUMB[key];
+  thumbSetup();
+  let obj;
+  if(kind==='s'){obj=makeCharacter(SK[id],true).g;obj.rotation.y=-Math.PI/2+.45;TC.position.set(0,1.05,4.6);TC.lookAt(0,.95,0)}
+  else{obj=makeGlider(GL[id],true);obj.rotation.set(.5,.7,0);TC.position.set(0,1.2,6.5);TC.lookAt(0,0,0)}
+  TS.add(obj);TR.render(TS,TC);TS.remove(obj);
+  return THUMB[key]=TR.domElement.toDataURL();
+}
+
+/* ================= 3D lobby ================= */
+let LR=null,LS=null,LCam=null,LChar=null,LRaf=0,LT=0,dragRot=0,dragging3=false,lastX=0,LCharId='',camT={x:1.2,y:1.15,z:5.2,lx:1.2,ly:1},camN={x:1.2,y:1.15,z:5.2,lx:1.2,ly:1},LParts=null,LShip=null,LGlider=null;
+function initLobby3D(){
+  if(LR)return;
+  const c=$('#lcv');LR=new THREE.WebGLRenderer({canvas:c,antialias:true});LR.setPixelRatio(Math.min(devicePixelRatio||1,1.75));LR.outputEncoding=THREE.sRGBEncoding;LR.toneMapping=THREE.ACESFilmicToneMapping;LR.toneMappingExposure=1.1;LR.shadowMap.enabled=true;LR.shadowMap.type=THREE.PCFSoftShadowMap;
+  LS=new THREE.Scene();LS.background=new THREE.Color('#14080b');LS.fog=new THREE.Fog('#14080b',14,46);
+  LCam=new THREE.PerspectiveCamera(32,1,.1,200);
+  LS.add(new THREE.HemisphereLight('#ffd9dc','#1a0b0e',.55));
+  const key=new THREE.SpotLight('#fff1e6',2.2,30,.5,.6,1);key.position.set(4,7,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);LS.add(key);LS.add(key.target);
+  const rimR=new THREE.PointLight('#ff2a3a',3.5,12);rimR.position.set(-2.5,2.6,-2);LS.add(rimR);
+  const rimB=new THREE.PointLight('#5aa0ff',1.6,10);rimB.position.set(2.8,2,-2.2);LS.add(rimB);
+  /* platform */
+  const plat=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.65,.32,48),new THREE.MeshStandardMaterial({color:'#1d1a20',metalness:.6,roughness:.35}));plat.position.y=-.16;plat.receiveShadow=true;LS.add(plat);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.52,.035,8,64),new THREE.MeshStandardMaterial({color:'#e5383b',emissive:'#e5383b',emissiveIntensity:2.2}));ring.rotation.x=Math.PI/2;ring.position.y=.005;LS.add(ring);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.2,.012,6,64),new THREE.MeshStandardMaterial({color:'#ff8a8c',emissive:'#ff5a5d',emissiveIntensity:1.5}));ring2.rotation.x=Math.PI/2;ring2.position.y=.01;LS.add(ring2);
+  const floorT=new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');const g=x.createRadialGradient(256,256,20,256,256,256);g.addColorStop(0,'#3a1218');g.addColorStop(.5,'#1d0a0e');g.addColorStop(1,'#14080b');x.fillStyle=g;x.fillRect(0,0,512,512);x.strokeStyle='rgba(229,56,59,.12)';x.lineWidth=1;for(let i=0;i<=512;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,512);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(512,i);x.stroke()}return cv})());
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshStandardMaterial({map:floorT,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.32;floor.receiveShadow=true;LS.add(floor);
+  /* mountains + sky glow */
+  const glow=new THREE.Mesh(new THREE.PlaneGeometry(120,40),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture((()=>{const cv=document.createElement('canvas');cv.width=8;cv.height=256;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#14080b');g.addColorStop(.6,'#5a1018');g.addColorStop(1,'#e5383b');x.fillStyle=g;x.fillRect(0,0,8,256);return cv})()),fog:false}));glow.position.set(0,6,-30);LS.add(glow);
+  const mtnM=new THREE.MeshStandardMaterial({color:'#2a0d12',roughness:1,flatShading:true});
+  for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*4,4+Math.random()*7,5),mtnM);m.position.set(-34+i*5.2+Math.random()*2,-.5,-22-Math.random()*6);LS.add(m)}
+  /* floating embers */
+  const pg=new THREE.BufferGeometry(),pp=[];for(let i=0;i<260;i++)pp.push((Math.random()-.5)*30,Math.random()*12,-Math.random()*20+3);pg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));
+  LParts=new THREE.Points(pg,new THREE.PointsMaterial({color:'#ff6b6e',size:.06,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));LS.add(LParts);
+  /* drop ship drifting in the distance */
+  const ship=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshStandardMaterial({color:'#24242a',roughness:.6}));b.scale.set(3.4,1.1,1.1);ship.add(b);
+  const st=new THREE.Mesh(new THREE.SphereGeometry(1.01,20,12,0,6.3,1.25,.5),new THREE.MeshStandardMaterial({color:'#e5383b',emissive:'#5a1018'}));st.scale.set(3.4,1.1,1.1);ship.add(st);
+  const gd=new THREE.Mesh(new THREE.BoxGeometry(2.4,.6,.9),new THREE.MeshStandardMaterial({color:'#111'}));gd.position.y=-1.3;ship.add(gd);
+  const lw=new THREE.Mesh(new THREE.BoxGeometry(2,.15,.95),new THREE.MeshBasicMaterial({color:'#ffd27a'}));lw.position.y=-1.2;ship.add(lw);
+  ship.position.set(-20,9,-24);LS.add(ship);LShip=ship;
+  c.addEventListener('pointerdown',e=>{dragging3=true;lastX=e.clientX;c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(dragging3){dragRot+=(e.clientX-lastX)*.01;lastX=e.clientX}});
+  c.addEventListener('pointerup',()=>dragging3=false);
+  addEventListener('resize',lobbyResize);lobbyResize();
+}
+function lobbyResize(){if(!LR)return;const w=innerWidth,h=innerHeight;LR.setSize(w,h,false);LCam.aspect=w/h;LCam.updateProjectionMatrix();setCamFor(tab)}
+function setLobbyChar(id){
+  if(LCharId===id&&LChar)return;LCharId=id;
+  if(LChar)LS.remove(LChar.g);
+  LChar=makeCharacter(SK[id],true);LChar.g.traverse(o=>{if(o.isMesh)o.castShadow=true});LS.add(LChar.g);
+  const gun=gunModelL();LChar.gun.add(gun);
+}
+function gunModelL(){/* a pickaxe in the lobby */const g=new THREE.Group(),m=(geo,c,x)=>{const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,metalness:.4,roughness:.4}));o.position.x=x;g.add(o)};m(new THREE.BoxGeometry(.85,.06,.06),'#8a6a46',.3);m(new THREE.BoxGeometry(.08,.1,.55),'#c9ccd3',.72);return g}
+function setCamFor(t){
+  const narrow=innerWidth<900;
+  if(t==='play')camT=narrow?{x:0,y:1.6,z:6.6,lx:0,ly:1.6}:{x:1.25,y:1.15,z:5.3,lx:1.25,ly:1};
+  else if(t==='locker')camT=narrow?{x:0,y:1.7,z:7,lx:0,ly:1.7}:{x:-1.5,y:1.1,z:5,lx:-1.5,ly:.95};
+  else camT={x:0,y:1.6,z:8.5,lx:0,ly:1.3};
+}
+function lobbyLoop(t){
+  const dt=Math.min(.05,(t-LT)/1000||0);LT=t;
+  if(LChar){const g=LChar.g;g.rotation.y=-Math.PI/2+dragRot+Math.sin(t/2200)*.12;poseChar(LChar,{t:t/1000,walk:0,moving:false,aim:0,mode:'idle'});LChar.gun.visible=false;g.visible=tab==='play'||tab==='locker'}
+  for(const k of['x','y','z','lx','ly'])camN[k]=lerp(camN[k],camT[k],Math.min(1,dt*4));
+  LCam.position.set(camN.x,camN.y,camN.z);LCam.lookAt(camN.lx,camN.ly,0);
+  if(LParts){LParts.rotation.y+=dt*.02;const a=LParts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+dt*.25;if(y>12)y=0;a.setY(i,y)}a.needsUpdate=true}
+  if(LShip){LShip.position.x+=dt*.9;if(LShip.position.x>24)LShip.position.x=-24;LShip.position.y=9+Math.sin(t/1500)*.3}
+  LR.render(LS,LCam);
+  LRaf=requestAnimationFrame(lobbyLoop);
+}
+function stopLobby(){cancelAnimationFrame(LRaf);MUSIC.stop()}
+
+/* ================= lobby UI ================= */
+function paintTop(){
+  if(!P)return;$('#coinN').textContent=Number(P.coins).toLocaleString();
+  const t=tierOf(P.bp.xp||0);$('#tierN').textContent=t;
+}
+function showLobby(){
+  $('#boot').hidden=true;$('#game').hidden=true;$('#lobby').hidden=false;
+  initLobby3D();setLobbyChar(P.skin);paintTop();renderTab();
+  cancelAnimationFrame(LRaf);LT=performance.now();LRaf=requestAnimationFrame(lobbyLoop);
+  if(AU.ctx){AU.vol();MUSIC.start()}
+}
+document.addEventListener('pointerdown',()=>{if(!P)return;const first=!AU.ctx;AU.init();AU.vol();if(!$('#lobby').hidden&&(first||!MUSIC.on))MUSIC.start()},true);
+const rtag=r=>`<span class="rtag" style="--rc:${RC[r]}">${RNAME[r]}</span>`;
+const coinSvg=s=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#coin"/></svg>`;
+function dailyShop(){
+  const d=new Date(),seed=d.getFullYear()*1000+d.getMonth()*40+d.getDate(),r=mulberry(seed);
+  const pool=SKINS.filter(s=>s.src==='shop');for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const gl=GLIDERS.filter(g=>g.src==='shop');
+  return {featured:pool.slice(0,2),daily:pool.slice(2,7),gliders:gl};
+}
+function itemCard(kind,o,mode,big){
+  const own=kind==='s'?P.owned.includes(o.id):P.gliders.includes(o.id),eq=kind==='s'?P.skin===o.id:P.glider===o.id;
+  let foot;
+  if(mode==='shop')foot=own?'<span class="owned">Owned</span>':`<span class="price">${coinSvg(18)}${o.price.toLocaleString()}</span>`;
+  else foot=eq?'<span class="eqd">Equipped</span>':'<span class="muted">Equip</span>';
+  return `<button class="card${big?' big':''}${eq&&mode!=='shop'?' eq':''}" data-${mode==='shop'?'buy':'equip'}="${kind}:${o.id}" style="--rc:${RC[o.rar]}">
+<div class="pic"><img alt="" src="${thumb(kind,o.id)}"></div>
+<div class="meta"><h3>${esc(o.name)}</h3><div class="row">${rtag(o.rar)}${foot}</div></div></button>`;
+}
+function renderTab(){
+  $$('#lnav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  setCamFor(tab);
+  const scr=$('#scr'),st=P.stats,t=tierOf(P.bp.xp||0),into=(P.bp.xp||0)%XP_TIER;
+  $('#lobby').dataset.tab=tab;
+  if(tab==='play'){
+    const sk=SK[P.skin];
+    scr.innerHTML=`<div class="playlay">
+<div class="pcol">
+  <div class="glass pcard"><p class="eyebrow">Season 1 · Crimson Dawn</p><h2>${esc(P.name)}</h2>
+    <div class="tierrow"><div class="tier"><span>Tier</span><b>${t}</b></div><div class="xpb"><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small>${t>=BP_TIERS?'Max tier!':into+' / '+XP_TIER+' XP to tier '+(t+1)}</small></div></div>
+    <div class="stats"><div><b>${st.wins}</b><span>Wins</span></div><div><b>${st.matches}</b><span>Matches</span></div><div><b>${st.kills}</b><span>Eliminations</span></div></div>
+    <button class="btn dim sm" data-go="pass">${P.bp.prem?'View battle pass':'Get the battle pass · '+BP_PRICE+' coins'}</button></div>
+</div>
+<div class="skinlabel"><span>${rtag(sk.rar)}</span><h2>${esc(sk.name)}</h2><p>Drag to spin</p></div>
+<div class="modecol">
+  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo · Battle royale</p><h2>You vs 50 bots</h2>
+  <p class="muted">Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.</p>
+  <button class="btn huge" id="ready">Ready up</button>
+  <p class="tiny">${onlineMode?'Signed in · progress saves to your account':'Offline · progress saves in this browser'} · Best with a mouse and keyboard</p></div>
+</div></div>`;
+    $('#ready').addEventListener('click',readyUp);
+  }else if(tab==='locker'){
+    scr.innerHTML=`<div class="lockerlay"><div class="spacer"></div><div class="glass lpanel">
+<div class="sechead"><div><h2>Locker</h2><p class="muted">Pick what you drop in with</p></div></div>
+<h3 class="sub">Skins <span class="muted">${P.owned.length}/${SKINS.length}</span></h3><div class="cards">${SKINS.filter(s=>P.owned.includes(s.id)).map(s=>itemCard('s',s,'locker')).join('')}</div>
+<h3 class="sub">Gliders <span class="muted">${P.gliders.length}/${GLIDERS.length}</span></h3><div class="cards">${GLIDERS.filter(g=>P.gliders.includes(g.id)).map(g=>itemCard('g',g,'locker')).join('')}</div>
+<p class="muted">Get more in the Shop and from the battle pass.</p></div></div>`;
+  }else if(tab==='shop'){
+    const{featured,daily,gliders}=dailyShop();const left=new Date();left.setHours(24,0,0,0);const hrs=Math.ceil((left-new Date())/3600000);
+    scr.innerHTML=`<div class="wide"><div class="sechead"><div><h2>Item shop</h2><p class="muted">New items in ${hrs} hour${hrs===1?'':'s'}</p></div><span class="coins big">${coinSvg(24)}${P.coins.toLocaleString()}</span></div>
+<h3 class="sub">Featured</h3><div class="cards feat">${featured.map(s=>itemCard('s',s,'shop',true)).join('')}</div>
+<h3 class="sub">Daily</h3><div class="cards">${daily.map(s=>itemCard('s',s,'shop')).join('')}${gliders.map(g=>itemCard('g',g,'shop')).join('')}</div></div>`;
+  }else if(tab==='pass'){
+    const cell=(r,track,i)=>{if(!r)return `<div class="bpc empty"></div>`;const got=track==='f'?P.bp.cf.includes(i):P.bp.cp.includes(i),lockd=track==='p'&&!P.bp.prem;
+      const rar=r.s?SK[r.s].rar:r.g?GL[r.g].rar:'common';
+      const pic=r.c?`<div class="coinpic">${coinSvg(44)}<b>${r.c}</b></div>`:`<img alt="" src="${thumb(r.s?'s':'g',r.s||r.g)}">`;
+      return `<div class="bpc${got?' got':''}${lockd?' locked':''}" style="--rc:${RC[rar]}" title="${esc(rewardName(r))}">${pic}<span>${esc(rewardName(r))}</span>${got?'<i class="tick">✓</i>':lockd?'<i class="lk">🔒</i>':''}</div>`};
+    let cols='';for(let i=1;i<=BP_TIERS;i++)cols+=`<div class="bpcol${i===t?' now':''}${i<=t?' reached':''}"><div class="tnum">${i}</div>${cell(BP_FREE[i],'f',i)}${cell(BP_PREM[i],'p',i)}</div>`;
+    scr.innerHTML=`<div class="wide"><div class="bphead glass"><div><p class="eyebrow">Season 1</p><h1>Crimson Dawn</h1><p class="muted">Earn XP every match to unlock tiers. Free rewards for everyone, premium rewards with the pass.</p></div>
+<div class="bpstat"><div class="tier big"><span>Tier</span><b>${t}</b></div><div><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small class="muted">${t>=BP_TIERS?'All tiers complete!':into+' / '+XP_TIER+' XP to the next tier'}</small></div>
+${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="btn" id="buyPass">Buy battle pass · ${coinSvg(18)} ${BP_PRICE}</button>`}</div></div>
+<div class="bptrack"><div class="bplabels"><div></div><div>Free</div><div>Premium</div></div><div class="bpscroll">${cols}</div></div></div>`;
+    const bb=$('#buyPass');if(bb)bb.onclick=()=>{SFX.click();buyPass()};
+    const sc=$('.bpscroll');sc.scrollLeft=Math.max(0,(t-3)*132);
+  }else if(tab==='party'){
+    scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp"><h2>Party up</h2><p class="muted">Multiplayer is the next big update. You'll be able to add friends by player name, invite them to your party, chat, and drop into the same match. For now, every match is you against 50 bots.</p></div></div>`;
+  }else{
+    const s=S();
+    const seg=(key,opts)=>`<div class="seg" data-opt="${key}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(s[key])===String(v)}">${l}</button>`).join('')}</div>`;
+    const sl=(key,label,min,max,step,fmt)=>`<div class="opt"><label for="sl-${key}">${label}: <span id="v-${key}">${fmt(s[key])}</span></label><input id="sl-${key}" data-sl="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${s[key]}"></div>`;
+    const pc=v=>Math.round(v*100)+'%';
+    scr.innerHTML=`<div class="wide"><div class="sechead"><div><h2>Settings</h2><p class="muted">Saved to your account</p></div><button class="btn dim sm" id="resetSet">Reset to default</button></div>
+<div class="set">
+<div class="glass box"><h3>Gameplay</h3>
+<div class="opt"><label>Edit mode</label>${seg('edit',[['simple','Simple edit'],['normal','Normal edit']])}<p class="hint">Simple: click a square and it's cut out straight away (bottom squares make a door). Normal: pick squares, then press Edit again.</p></div>
+<div class="opt"><label>Auto-sprint</label>${seg('autoSprint',[['false','Off'],['true','On']])}</div>
+<div class="opt"><label>Damage numbers</label>${seg('dmgNums',[['true','On'],['false','Off']])}</div>
+<div class="opt"><label>Bot difficulty</label>${seg('bots',[['easy','Easy'],['mixed','Mixed'],['hard','Hard']])}<p class="hint">Mixed gives you easy, medium, good and elite bots in one match.</p></div>
+${sl('sens','Mouse sensitivity',.2,3,.05,v=>(+v).toFixed(2))}
+<div class="opt"><label>Invert look up/down</label>${seg('invertY',[['false','Off'],['true','On']])}</div>
+${sl('fov','Field of view',65,100,1,v=>v)}
+</div>
+<div class="glass box"><h3>Graphics and sound</h3>
+<div class="opt"><label>Graphics quality</label>${seg('quality',[['high','High'],['low','Low (faster)']])}<p class="hint">Use Low on slower computers. It turns off shadows and smoothing.</p></div>
+${sl('vMaster','Master volume',0,1,.05,pc)}${sl('vMusic','Lobby music',0,1,.05,pc)}${sl('vSfx','Game sounds',0,1,.05,pc)}
+</div>
+<div class="glass box"><h3>Controls</h3><p class="hint">Click a key, then press the new key. Left mouse fires, builds and uses heals. Right mouse aims (and dashes with the Dash blade). The mouse wheel switches slots.</p>
+${ACTIONS.map(([a,l])=>`<div class="bind"><span>${l}</span><button class="key" data-bind="${a}">${keyName(s.binds[a])}</button></div>`).join('')}</div>
+</div></div>`;
+    $$('[data-sl]').forEach(inp=>{const k=inp.dataset.sl,fmt=k==='sens'?v=>(+v).toFixed(2):k==='fov'?v=>v:pc;
+      inp.addEventListener('input',e=>{$('#v-'+k).textContent=fmt(e.target.value);if(k.startsWith('v')){s[k]=+e.target.value;AU.vol()}});
+      inp.addEventListener('change',e=>{s[k]=+e.target.value;save({settings:s})})});
+    $('#resetSet').addEventListener('click',()=>{P.settings=normalize({}).settings;save({settings:P.settings});AU.vol();renderTab();toast('Settings reset')});
+  }
+}
+$('#lobby').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-go]');if(t){SFX.click();tab=t.dataset.tab||t.dataset.go;renderTab();$('#scr').scrollTop=0;return}
+  const eq=e.target.closest('[data-equip]');if(eq){SFX.click();const[k,id]=eq.dataset.equip.split(':');if(k==='s'){save({skin:id});setLobbyChar(id);toast(SK[id].name+' equipped')}else{save({glider:id});toast(GL[id].name+' glider equipped')}renderTab();return}
+  const by=e.target.closest('[data-buy]');if(by){SFX.click();const[k,id]=by.dataset.buy.split(':');buy(k,k==='s'?SK[id]:GL[id]);return}
+  const sb=e.target.closest('.seg button');if(sb){SFX.click();const k=sb.parentElement.dataset.opt,v=sb.dataset.v,s=S();s[k]=v==='true'?true:v==='false'?false:v;save({settings:s});renderTab();return}
+  const kb=e.target.closest('[data-bind]');if(kb){$$('.key.wait').forEach(x=>{x.classList.remove('wait');x.textContent=keyName(S().binds[x.dataset.bind])});rebinding=kb.dataset.bind;kb.classList.add('wait');kb.textContent='Press a key'}
+});
+$('#lobby').addEventListener('pointerover',e=>{if(e.target.closest('button,.card')&&!e.target.closest('button,.card').contains(e.relatedTarget))SFX.hover()});
+addEventListener('keydown',e=>{
+  if(!rebinding)return;e.preventDefault();
+  if(e.code!=='Escape'){const s=S();for(const k in s.binds)if(s.binds[k]===e.code&&k!==rebinding)s.binds[k]=s.binds[rebinding];s.binds[rebinding]=e.code;save({settings:s})}
+  rebinding=null;renderTab();
+},true);
+function buy(kind,o){
+  const own=kind==='s'?P.owned.includes(o.id):P.gliders.includes(o.id);
+  if(own){toast('You already own '+o.name);return}
+  const can=P.coins>=o.price;
+  openDlg(`<div class="dprev" style="--rc:${RC[o.rar]}"><img alt="" src="${thumb(kind,o.id)}"></div>
+<div class="dbody2">${rtag(o.rar)}<h2>${esc(o.name)}${kind==='g'?' <span class="muted">glider</span>':''}</h2>${o.bio?`<p class="muted">${esc(o.bio)}</p>`:''}
+<p style="margin-top:12px">${can?`Buy for <b>${o.price.toLocaleString()} coins</b>? You'll have ${(P.coins-o.price).toLocaleString()} left.`:`You need <b>${(o.price-P.coins).toLocaleString()} more coins</b>. Win matches to earn them.`}</p>
+<div class="row">${can?'<button class="btn" id="dOk">Buy</button>':''}<button class="btn dim" id="dNo">${can?'Cancel':'OK'}</button></div></div>`);
+  $('#dNo').onclick=()=>{SFX.click();closeDlg()};
+  if(can)$('#dOk').onclick=async()=>{closeDlg();SFX.buy();
+    if(kind==='s'){await save({coins:P.coins-o.price,owned:[...P.owned,o.id],skin:o.id});setLobbyChar(o.id)}else await save({coins:P.coins-o.price,gliders:[...P.gliders,o.id],glider:o.id});
+    renderTab();toast(o.name+' unlocked and equipped')};
+}
+function openDlg(h){$('#dlgB').innerHTML=h.startsWith('<div class="dprev"')?h:'<div class="dbody">'+h+'</div>';const d=$('#dlg');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function closeDlg(){const d=$('#dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+function readyUp(){
+  const b=$('#ready');b.disabled=true;b.textContent='Joining match...';SFX.ready();
+  $('#loading').hidden=false;
+  setTimeout(()=>{try{startMatch()}catch(e){console.error(e);toast('Something went wrong starting the match.');showLobby()}$('#loading').hidden=true},120);
+}
