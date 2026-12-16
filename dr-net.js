@@ -10,7 +10,7 @@ const MP={on:false,db:null,uid:null,key:null,off:0,code:null,pref:null,party:nul
 /* who decides what happens to this character: me for myself, the host for bots */
 const own=e=>!MP.on||e===G.me||(!!e.bot&&MP.host);
 const r2=v=>Math.round((+v||0)*100)/100;
-const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+const NOW_TS=()=>firebase.database.ServerValue.TIMESTAMP;
 const netReady=()=>!!(MP.db&&MP.uid);
 
 async function netInit(u){
@@ -23,14 +23,14 @@ async function netInit(u){
 
 /* ================= party ================= */
 const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const meCard=()=>({n:String(P.name||'Player').slice(0,24),s:P.skin,g:P.glider,t:TS()});
+const meCard=()=>({n:String(P.name||'Player').slice(0,24),s:P.skin,g:P.glider,t:NOW_TS()});
 async function partyCreate(){
   if(!netReady())return toast('Sign in to play with friends.');
   try{
     for(let i=0;i<8;i++){
       const code=Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
       const ref=MP.db.ref('parties/'+code);const s=await ref.get();if(s.exists())continue;
-      await ref.set({host:MP.uid,hk:MP.key,t:TS(),state:'lobby',mode:'br',members:{[MP.key]:meCard()}});
+      await ref.set({host:MP.uid,hk:MP.key,t:NOW_TS(),state:'lobby',mode:'br',members:{[MP.key]:meCard()}});
       ref.onDisconnect().remove();partyListen(code);SFX.ready();return;
     }
     toast("Couldn't make a party. Try again.");
