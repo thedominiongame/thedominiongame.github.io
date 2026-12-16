@@ -37,7 +37,7 @@ function newMatch(){
   G.yaw=a;
   if(mode==='duel')setupDuel();
   }finally{Math.random=R0}
-  const ds={easy:.3,mixed:.55,hard:.82}[S().bots]||.55;
+  const ds={easy:.6,mixed:.84,hard:.96}[S().bots]||.84;
   for(const e of G.ents)if(e.bot)e.skill=mode==='duel'?ds:skillRoll();
   G.alive=G.ents.length;
 }
@@ -385,7 +385,13 @@ function botTick(b,dt){
     b.strafeT-=dt;if(b.strafeT<=0){b.strafeT=.6+Math.random()*1.4;b.strafe=Math.random()<.5?-1:1;if(b.onG&&b.skill>.6&&Math.random()<.3)b.vh=8.2,b.onG=false}
     const f=d>pref+3?1:d<pref-3?-.7:0,sv=b.strafe*(.4+b.skill*.6);
     mx=Math.cos(b.a)*f-Math.sin(b.a)*sv;my=Math.sin(b.a)*f+Math.cos(b.a)*sv;
-    if(b.hurtT>.9&&b.skill>.55&&b.buildCd<=0&&d>6&&b.mats.wood>=20&&Math.random()<b.skill*.45){
+    if(G.mode==='duel'){
+      duelBuild(b,t,d,want,dt);
+      if(b.rampT>0){const ff=1;mx=Math.cos(b.a)*ff;my=Math.sin(b.a)*ff;b.sprint=true}
+      if(b.boxT>0){mx=my=0;const hi=b.inv.findIndex(i=>i&&i.k==='h'&&useful(b,HEAL[i.id]));
+        if(hi>0){if(b.sel!==hi)select(b,hi);b.wantFire=true}else{b.boxT=0;botBestSlot(b,d)}}
+    }
+    else if(b.hurtT>.9&&b.skill>.55&&b.buildCd<=0&&d>6&&b.mats.wood>=20&&Math.random()<b.skill*.45){
       const sa=b.a;b.a=want;b.pitch=0;placeBuild(b,'wall');if(b.skill>.78&&Math.random()<.4)placeBuild(b,'ramp');b.a=sa;b.buildCd=5-b.skill*2}
     if(b.skill>.7&&w&&w.id==='blade'&&b.dash>0&&d>4&&d<9&&Math.random()<dt*2){b.dash--;for(let k=0;k<12;k++){tryMove(b,Math.cos(b.a)*.55,Math.sin(b.a)*.55)}}
   }else{
@@ -415,6 +421,32 @@ function botTick(b,dt){
   }
   if(b.useT>0){mx*=.5;my*=.5}
   moveEnt(b,mx,my,dt);
+}
+/* 1v1 bot building: walls when shot, ramp pushes, and boxing up to heal */
+function duelBuild(b,t,d,want,dt){
+  b.boxT=(b.boxT||0)-dt;b.rampT=(b.rampT||0)-dt;b.boxCd=(b.boxCd||0)-dt;
+  const mats=b.mats.wood+b.mats.brick+b.mats.metal;
+  if(b.buildCd>0||mats<20||!b.onG)return;
+  const sa=b.a,sp=b.pitch,sk=b.skill,put=(a,p,k)=>{b.a=a;b.pitch=p;const r=placeBuild(b,k);return r===true};
+  const done=cd=>{b.a=sa;b.pitch=sp;b.buildCd=cd};
+  const healI=b.inv.findIndex(i=>i&&i.k==='h'&&useful(b,HEAL[i.id]));
+  /* low health: box up (4 walls and a roof) and heal */
+  if(b.hp+b.sh<110&&healI>0&&b.boxCd<=0&&mats>=60&&b.boxT<=0){
+    for(let i=0;i<4;i++)put(want+i*Math.PI/2,0,'wall');put(want,1.2,'floor');
+    b.boxT=6;b.boxCd=10-sk*3;b.rampT=0;done(.4);return}
+  if(b.boxT>0)return;
+  /* just got hit: throw a wall in their face, often a ramp too */
+  if(b.hurtT>1.0&&d>3.5&&Math.random()<.55+sk*.4){
+    put(want,0,'wall');if(Math.random()<sk*.7)put(want,0,'ramp');
+    done(.9-sk*.45);return}
+  /* they are above us, or a ramp push: build ramps toward them and run up */
+  const high=t.h>b.h+1.5;
+  if(d>5&&d<30&&(high||b.rampT>0||Math.random()<dt*sk*.9)){
+    if(b.rampT<=0)b.rampT=1.4+Math.random()*1.6;
+    put(want,0,'wall');put(want,0,'ramp');
+    done(.32);return}
+  /* no line of sight up close: ramp over their cover */
+  if(!b.losOk&&d<9&&Math.random()<dt*2){put(want,0,'ramp');b.rampT=.9;done(.5)}
 }
 const lerpAng=(a,b,t)=>a+angD(a,b)*Math.min(1,t);
 function botBestSlot(b,d){
