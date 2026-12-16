@@ -9,7 +9,7 @@ function mkEnt(name,bot,skin,glider,skill){
     inv:[null,null,null,null,null,null],sel:0,mats:{wood:0,brick:0,metal:0},mat:'wood',fireT:0,reloadT:0,useT:0,useMax:0,spin:0,boostT:0,regen:0,regT:0,tankT:0,dash:3,dashT:0,
     kills:0,hurtT:0,walk:0,moving:false,openT:0,swingT:0,stepT:0,think:Math.random()*.3,tgt:null,goal:null,seeT:0,errA:0,errP:0,errT:0,strafe:1,strafeT:0,stuckT:0,lx:0,ly:0,buildCd:0,jumpAt:0,react:0,wantFire:false,aiming:false,smash:null};
 }
-function skillRoll(){const d=S().bots,r=Math.random();if(d==='easy')return rand(.1,.35);if(d==='hard')return r<.4?rand(.55,.75):r<.85?rand(.75,.9):rand(.9,.98);return r<.35?rand(.12,.35):r<.78?rand(.38,.62):r<.95?rand(.65,.82):rand(.85,.95)}
+function skillRoll(){const d=S().bots,r=Math.random();if(d==='easy')return rand(.02,.2);if(d==='hard')return r<.4?rand(.45,.65):r<.85?rand(.65,.82):rand(.82,.92);return r<.5?rand(.05,.25):r<.85?rand(.25,.45):r<.97?rand(.45,.65):rand(.65,.8)}
 function newMatch(){
   G=null;
   const w=genWorld();
@@ -97,12 +97,12 @@ function spreadDir(a,spr){
   let dx=a.dx+ux*s1+vx*s2,dy=a.dy+uy*s1+vy*s2,dz=a.dz+uz*s1+vz*s2;const l=Math.hypot(dx,dy,dz);return {dx:dx/l,dy:dy/l,dz:dz/l};
 }
 function fireWeapon(e,it){
-  const w=W[it.id],dmg=w.dmg*RM[it.rar],ai=aimInfo(e),o=ai.o;
+  const w=W[it.id],dmg=w.dmg*RM[it.rar]*(e.bot?.75:1),ai=aimInfo(e),o=ai.o;
   SFX.shot(w.cls,e===G.me?null:{x:e.x,y:e.y,h:e.h},e===G.me);
   if(e.mesh)e.mesh.flash=.06;
   if(w.proj){G.proj.push({t:'rocket',x:o.x+ai.dx*.9,y:o.y+ai.dy*.9,h:o.h+ai.dz*.9,vx:ai.dx*42,vy:ai.dy*42,vh:ai.dz*42,life:2.4,src:e,dmg});return}
   let spr=(e.aiming&&w.aspr!=null?w.aspr:w.spr)*(e.moving?1.35:1)*(e.onG?1:1.7)*(e.aiming&&w.cls!=='shotgun'?.6:1);
-  if(e.bot)spr*=1.5-e.skill*.6;
+  if(e.bot)spr*=2-e.skill*.8;
   for(let k=0;k<w.pel;k++){
     const d=spreadDir(ai,w.pel>1?spr:spr*(.4+Math.random()*.6));
     const hit=rayWorld(o.x,o.y,o.h,d.dx,d.dy,d.dz,w.range*1.4,{ignore:e});
@@ -318,8 +318,8 @@ function botTick(b,dt){
     const dx=t.x-b.x,dy=t.y-b.y,d=Math.hypot(dx,dy);
     b.seeT+=dt;
     const it=cur(b),w=it&&it.k==='w'?W[it.id]:null,pref=w?w.pref:1.6;
-    b.errT-=dt;if(b.errT<=0){b.errT=.3+Math.random()*.4;const e=(1-b.skill)*.16+.008;b.errA=(Math.random()-.5)*2*e;b.errP=(Math.random()-.5)*e}
-    const want=Math.atan2(dy,dx),turn=(3+b.skill*9)*dt,da=angD(b.a,want);b.a+=clamp(da,-turn,turn);
+    b.errT-=dt;if(b.errT<=0){b.errT=.3+Math.random()*.4;const e=(1-b.skill)*.26+.025;b.errA=(Math.random()-.5)*2*e;b.errP=(Math.random()-.5)*e}
+    const want=Math.atan2(dy,dx),turn=(2.2+b.skill*6)*dt,da=angD(b.a,want);b.a+=clamp(da,-turn,turn);
     const range=w?(w.melee?3:w.range*(w.cls==='shotgun'?1:.9)):2.6;
     b.aiming=w&&w.cls==='rifle'&&d>15;
     if(b.seeT>b.react&&Math.abs(da)<(w&&w.cls==='shotgun'?.25:.12)&&d<range&&b.losOk)b.wantFire=true;
@@ -369,12 +369,12 @@ function botBestSlot(b,d){
 }
 function seeLine(a,b){const o=eye(a),dx=b.x-o.x,dy=b.y-o.y,dz=b.h+1.2-o.h,l=Math.hypot(dx,dy,dz);return !rayPieces(o.x,o.y,o.h,dx/l,dy/l,dz/l,l,false)}
 function botThink(b){
-  const s=G.storm,armed=b.inv.some(i=>i&&i.k==='w'),sight=armed?26+b.skill*40:8;
+  const s=G.storm,armed=b.inv.some(i=>i&&i.k==='w'),sight=armed?20+b.skill*30:7;
   if(b.tgt&&(!live(b.tgt)||Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y)>sight*1.5))b.tgt=null;
   if(!b.tgt||Math.random()<.12){
     let best=null,bd=sight;
     for(const o of G.ents){if(o===b||!live(o))continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bd&&seeLine(b,o)){bd=d;best=o}}
-    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=1.05-b.skill*.75+Math.random()*.3}
+    if(best&&best!==b.tgt){b.tgt=best;b.seeT=0;b.react=1.5-b.skill*.8+Math.random()*.5}
   }
   if(b.tgt){b.losOk=seeLine(b,b.tgt);const d=Math.hypot(b.tgt.x-b.x,b.tgt.y-b.y);botBestSlot(b,d);if(!armed&&d>12)b.tgt=null}
   const ds=Math.hypot(b.x-s.tx,b.y-s.ty),dc=Math.hypot(b.x-s.cx,b.y-s.cy);
