@@ -1,4 +1,4 @@
-﻿/* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
+/* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
 'use strict';
 const OFFLINE=new URLSearchParams(location.search).has('offline');
 let ref=null,P=null,onlineMode=false,rebinding=null,tab='play';
@@ -82,7 +82,10 @@ function thumb(kind,id){
   thumbSetup();
   let obj;
   if(kind==='s'){obj=makeCharacter(SK[id],true).g;obj.rotation.y=-Math.PI/2+.45;TC.position.set(0,1.05,4.6);TC.lookAt(0,.95,0)}
-  else{obj=makeGlider(GL[id],true);obj.rotation.set(.5,.7,0);TC.position.set(0,1.2,6.5);TC.lookAt(0,0,0)}
+  else{obj=makeGlider(GL[id],true);obj.rotation.set(.5,.7,0);obj.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(obj),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+    const d=Math.max(s.x,s.y*1.25,s.z)/(2*Math.tan(TC.fov*Math.PI/360))*1.25+s.z/2;
+    TC.position.set(c.x,c.y+d*.18,c.z+d);TC.lookAt(c)}
   TS.add(obj);TR.render(TS,TC);TS.remove(obj);
   return THUMB[key]=TR.domElement.toDataURL();
 }
@@ -186,17 +189,17 @@ function renderTab(){
     const sk=SK[P.skin];
     scr.innerHTML=`<div class="playlay">
 <div class="pcol">
-  <div class="glass pcard"><p class="eyebrow">Season 1 Â· Crimson Dawn</p><h2>${esc(P.name)}</h2>
+  <div class="glass pcard"><p class="eyebrow">Season 1 · Crimson Dawn</p><h2>${esc(P.name)}</h2>
     <div class="tierrow"><div class="tier"><span>Tier</span><b>${t}</b></div><div class="xpb"><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small>${t>=BP_TIERS?'Max tier!':into+' / '+XP_TIER+' XP to tier '+(t+1)}</small></div></div>
     <div class="stats"><div><b>${st.wins}</b><span>Wins</span></div><div><b>${st.matches}</b><span>Matches</span></div><div><b>${st.kills}</b><span>Eliminations</span></div></div>
-    <button class="btn dim sm" data-go="pass">${P.bp.prem?'View battle pass':'Get the battle pass Â· '+BP_PRICE+' coins'}</button></div>
+    <button class="btn dim sm" data-go="pass">${P.bp.prem?'View battle pass':'Get the battle pass · '+BP_PRICE+' coins'}</button></div>
 </div>
 <div class="skinlabel"><span>${rtag(sk.rar)}</span><h2>${esc(sk.name)}</h2><p>Drag to spin</p></div>
 <div class="modecol">
-  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo Â· Battle royale</p><h2>You vs 50 bots</h2>
+  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo · Battle royale</p><h2>You vs 50 bots</h2>
   <p class="muted">Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.</p>
   <button class="btn huge" id="ready">Ready up</button>
-  <p class="tiny">${onlineMode?'Signed in Â· progress saves to your account':'Offline Â· progress saves in this browser'} Â· Best with a mouse and keyboard</p></div>
+  <p class="tiny">${onlineMode?'Signed in · progress saves to your account':'Offline · progress saves in this browser'} · Best with a mouse and keyboard</p></div>
 </div></div>`;
     $('#ready').addEventListener('click',readyUp);
   }else if(tab==='locker'){
@@ -214,11 +217,11 @@ function renderTab(){
     const cell=(r,track,i)=>{if(!r)return `<div class="bpc empty"></div>`;const got=track==='f'?P.bp.cf.includes(i):P.bp.cp.includes(i),lockd=track==='p'&&!P.bp.prem;
       const rar=r.s?SK[r.s].rar:r.g?GL[r.g].rar:'common';
       const pic=r.c?`<div class="coinpic">${coinSvg(44)}<b>${r.c}</b></div>`:`<img alt="" src="${thumb(r.s?'s':'g',r.s||r.g)}">`;
-      return `<div class="bpc${got?' got':''}${lockd?' locked':''}" style="--rc:${RC[rar]}" title="${esc(rewardName(r))}">${pic}<span>${esc(rewardName(r))}</span>${got?'<i class="tick">âœ“</i>':lockd?'<i class="lk">ðŸ”’</i>':''}</div>`};
+      return `<div class="bpc${got?' got':''}${lockd?' locked':''}" style="--rc:${RC[rar]}" title="${esc(rewardName(r))}">${pic}<span>${esc(rewardName(r))}</span>${got?'<i class="tick">✓</i>':lockd?'<i class="lk">🔒</i>':''}</div>`};
     let cols='';for(let i=1;i<=BP_TIERS;i++)cols+=`<div class="bpcol${i===t?' now':''}${i<=t?' reached':''}"><div class="tnum">${i}</div>${cell(BP_FREE[i],'f',i)}${cell(BP_PREM[i],'p',i)}</div>`;
     scr.innerHTML=`<div class="wide"><div class="bphead glass"><div><p class="eyebrow">Season 1</p><h1>Crimson Dawn</h1><p class="muted">Earn XP every match to unlock tiers. Free rewards for everyone, premium rewards with the pass.</p></div>
 <div class="bpstat"><div class="tier big"><span>Tier</span><b>${t}</b></div><div><div class="xpbar"><i style="width:${t>=BP_TIERS?100:into/XP_TIER*100}%"></i></div><small class="muted">${t>=BP_TIERS?'All tiers complete!':into+' / '+XP_TIER+' XP to the next tier'}</small></div>
-${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="btn" id="buyPass">Buy battle pass Â· ${coinSvg(18)} ${BP_PRICE}</button>`}</div></div>
+${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="btn" id="buyPass">Buy battle pass · ${coinSvg(18)} ${BP_PRICE}</button>`}</div></div>
 <div class="bptrack"><div class="bplabels"><div></div><div>Free</div><div>Premium</div></div><div class="bpscroll">${cols}</div></div></div>`;
     const bb=$('#buyPass');if(bb)bb.onclick=()=>{SFX.click();buyPass()};
     const sc=$('.bpscroll');sc.scrollLeft=Math.max(0,(t-3)*132);
