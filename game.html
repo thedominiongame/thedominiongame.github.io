@@ -229,11 +229,20 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #clickplay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0006;cursor:pointer}
 #clickplay div{background:#000c;border:1px solid #ffffff30;padding:22px 34px;text-align:center;font-family:"Chakra Petch",sans-serif}
 #clickplay b{display:block;font-size:30px}#clickplay span{color:var(--muted);font-family:Inter,sans-serif;font-size:15px}
-/* victory */
+#flare{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:1;mix-blend-mode:screen;background:radial-gradient(circle at var(--x) var(--y),rgba(255,246,220,.55),rgba(255,236,200,.16) 22%,transparent 48%)}
+#flare .fg{position:absolute;border-radius:50%;translate:-50% -50%}
+#flare .f0{width:230px;height:230px;background:radial-gradient(circle,#fffef6 0 6%,rgba(255,240,200,.75) 14%,rgba(255,220,160,.12) 45%,transparent 70%)}
+#flare .f1{width:60px;height:60px;background:radial-gradient(circle,rgba(255,200,120,.32),transparent 70%)}
+#flare .f2{width:110px;height:110px;background:radial-gradient(circle,transparent 55%,rgba(140,200,255,.22) 62%,transparent 72%)}
+#flare .f3{width:34px;height:34px;background:rgba(190,255,200,.16)}
+#flare .f4{width:150px;height:150px;background:radial-gradient(circle,rgba(255,150,120,.14),transparent 70%)}
+#grade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(10,6,0,.28) 100%)}
+#game.hq #cv{filter:saturate(1.13) contrast(1.05) brightness(1.02)}
+.vrays{opacity:.55}
 #game.vic .hud>*{display:none!important}
 #vicO{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;text-align:center}
 #vicO::after{content:"";position:absolute;inset:0;background:#fff;animation:vflash .9s ease-out both}
-.vrays{position:absolute;left:50%;top:24%;width:170vmax;height:170vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,#ffd23f30 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 10%,transparent 40%);mask:radial-gradient(circle,#000 0 10%,transparent 40%);animation:vspin 20s linear infinite,vfade 1.2s .2s ease-out both}
+.vrays{position:absolute;left:50%;top:24%;width:170vmax;height:170vmax;translate:-50% -50%;background:repeating-conic-gradient(from 0deg,#ffd23f22 0 6deg,transparent 6deg 20deg);-webkit-mask:radial-gradient(circle,#000 0 10%,transparent 40%);mask:radial-gradient(circle,#000 0 10%,transparent 40%);animation:vspin 20s linear infinite,vfade 1.2s .2s ease-out both}
 .vbox{position:relative;margin-top:7vh}
 .vnum{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(80px,13vw,170px);line-height:.9;color:#fff;text-shadow:0 0 40px #ffd23f,0 0 80px #f2a531,0 7px 0 #a4161a;animation:vslam .75s .15s cubic-bezier(.2,1.6,.4,1) both}
 .vtitle{font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(48px,8.5vw,112px);line-height:1;letter-spacing:.14em;padding-left:.14em;background:linear-gradient(100deg,#f2a531 0%,#ffd23f 35%,#fffbe6 50%,#ffd23f 65%,#f2a531 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #7a0f16) drop-shadow(0 0 26px #f2a53199);animation:vslam .75s .45s cubic-bezier(.2,1.6,.4,1) both,vshine 2.4s 1.3s linear infinite}
@@ -281,6 +290,8 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 <!-- ================= GAME ================= -->
 <div id="game" hidden>
   <canvas id="cv"></canvas>
+  <div id="grade"></div>
+  <div id="flare"><i class="fg f0"></i><i class="fg f1"></i><i class="fg f2"></i><i class="fg f3"></i><i class="fg f4"></i></div>
   <div class="hud">
     <div id="vig"></div><div id="storm-vig"></div>
     <div id="scopeO" hidden><i></i></div>
@@ -334,8 +345,8 @@ window.FIREBASE_CONFIG = {
 };
 </script>
 <script src="dr-art.js?v=10"></script>
-<script src="dr-world.js?v=6"></script>
-<script src="dr-match.js?v=10"></script>
+<script src="dr-world.js?v=11"></script>
+<script src="dr-match.js?v=11"></script>
 <script src="dr-lobby.js?v=6"></script>
 <script>boot();</script>
 </body>

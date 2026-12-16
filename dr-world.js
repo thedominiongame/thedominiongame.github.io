@@ -194,7 +194,7 @@ function genWorld(){
   const cellOk=(cx,cy)=>{if(cx<3||cy<3||cx>NB-4||cy>NB-4||occ[cy*NB+cx])return false;const x=cx*BT+BT/2,y=cy*BT+BT/2;if(groundAt(x,y)===0||groundAt(x-2,y-2)===0||groundAt(x+2,y+2)===0)return false;for(const s of roads())if(distSeg(x,y,s)<5.5)return false;return true};
   const free=(x0,y0,w,h,m)=>{for(let y=y0-m;y<y0+h+m;y++)for(let x=x0-m;x<x0+w+m;x++)if(!cellOk(x,y))return false;return true};
   const mark=(x0,y0,w,h,m)=>{for(let y=y0-m;y<y0+h+m;y++)for(let x=x0-m;x<x0+w+m;x++)if(x>=0&&y>=0&&x<NB&&y<NB)occ[y*NB+x]=1};
-  const P=(o)=>addPiece(Object.assign({hp:MAPHP[o.mat],max:MAPHP[o.mat]},o));
+  const P=(o)=>addPiece(Object.assign({hp:MAPHP[o.mat],max:MAPHP[o.mat],map:true},o));
   const W0=(L,cx,cy,mat,mask,col)=>P({kind:'wall',k:0,L,cx,cy,mat,mask:mask||0,col});
   const W1=(L,cx,cy,mat,mask,col)=>P({kind:'wall',k:1,L,cx,cy,mat,mask:mask||0,col});
   const FL=(L,cx,cy,mat,col)=>P({kind:'floor',k:2,L,cx,cy,mat,col});
@@ -226,8 +226,8 @@ function genWorld(){
   const tryHouse=(cx,cy,spread,n,szs,mats,o)=>{let made=0;for(let a=0;a<80&&made<n;a++){const[w,h]=rp(szs);if(house(cx+rint(-spread,spread)-Math.floor(w/2),cy+rint(-spread,spread)-Math.floor(h/2),w,h,rp(mats),Object.assign({stories:w*h>=4&&r()<.55?2:1},o||{})))made++}};
   for(const p of POIS){
     const cx=Math.floor(p.x/BT),cy=Math.floor(p.y/BT);
-    if(p.type==='town')tryHouse(cx,cy,6,7,[[2,2],[3,2],[2,3],[2,1]],['wood','wood','brick']);
-    else if(p.type==='cabins')tryHouse(cx,cy,6,6,[[2,1],[1,2],[2,2]],['wood'],{roof:'#4a3423'});
+    if(p.type==='town')tryHouse(cx,cy,8,11,[[2,2],[3,2],[2,3],[2,1],[3,3]],['wood','wood','brick']);
+    else if(p.type==='cabins')tryHouse(cx,cy,7,8,[[2,1],[1,2],[2,2]],['wood'],{roof:'#4a3423'});
     else if(p.type==='heist'){
       house(cx-2,cy-1,4,3,'metal',{rare:true,rare2:true,roof:'#3b4350',doorSide:2,flat:true});
       tryHouse(cx,cy+6,2,2,[[2,1],[1,2]],['brick']);
@@ -256,7 +256,7 @@ function genWorld(){
       tryHouse(cx,cy,7,1,[[2,1]],['wood']);
     }else if(p.type==='quarry'){house(cx-1,cy-1,2,1,'wood',{roof:'#4a3423'})}
   }
-  let made=0;for(let a=0;a<700&&made<20;a++){const x=rint(6,NB-9),y=rint(6,NB-9);if(POIS.some(p=>Math.hypot(x*BT-p.x,y*BT-p.y)<40))continue;const[w,h]=rp([[2,1],[1,2],[2,2],[3,2]]);if(house(x,y,w,h,rp(['wood','wood','brick']),{stories:w*h>=4&&r()<.4?2:1}))made++}
+  let made=0;for(let a=0;a<1200&&made<32;a++){const x=rint(6,NB-9),y=rint(6,NB-9);if(POIS.some(p=>Math.hypot(x*BT-p.x,y*BT-p.y)<40))continue;const[w,h]=rp([[2,1],[1,2],[2,2],[3,2]]);if(house(x,y,w,h,rp(['wood','wood','brick']),{stories:w*h>=4&&r()<.4?2:1}))made++}
   /* props: hb = bullet hit boxes [radius, bottom, top] */
   const okProp=(x,y,pad)=>{const g=groundAt(x,y);if(g===0)return false;const cx=Math.floor(x/BT),cy=Math.floor(y/BT);if(cx<0||cy<0||cx>=NB||cy>=NB||occ[cy*NB+cx])return false;for(const s of roads())if(distSeg(x,y,s)<(pad||5))return false;return true};
   const tree=(x,y,s,kind)=>props.push({t:'tree',kind,x,y,s,hp:130,br:.4*s,top:7*s,hb:[[.4*s,0,2.6*s],[1.5*s,2.2*s,kind==='round'?5.6*s:7*s]],c:hash2(x*7|0,y*3|0)});
