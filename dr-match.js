@@ -7,7 +7,7 @@ const GRAV=24,WALK=5.6,SPRINT=8;
 function mkEnt(name,bot,skin,glider,skill){
   return {id:++uid,name,bot,skill,skin,glider,x:0,y:0,h:SHIP_H,vh:0,onG:false,stand:null,a:0,pitch:0,hp:100,sh:0,alive:true,inBus:true,sky:false,glide:false,
     inv:[null,null,null,null,null,null],sel:0,mats:{wood:0,brick:0,metal:0},mat:'wood',fireT:0,reloadT:0,useT:0,useMax:0,spin:0,boostT:0,regen:0,regT:0,tankT:0,dash:3,dashT:0,
-    kills:0,hurtT:0,walk:0,moving:false,openT:0,swingT:0,stepT:0,think:Math.random()*.3,tgt:null,goal:null,seeT:0,errA:0,errP:0,errT:0,strafe:1,strafeT:0,stuckT:0,lx:0,ly:0,buildCd:0,jumpAt:0,react:0,wantFire:false,aiming:false,smash:null};
+    kills:0,hurtT:0,walk:0,moving:false,openT:0,swingT:0,stepT:0,think:Math.random()*.3,tgt:null,goal:null,seeT:0,errA:0,errP:0,errT:0,strafe:1,strafeT:0,stuckT:0,lx:0,ly:0,buildCd:0,jumpAt:0,react:0,wantFire:false,aiming:false,smash:null,emote:null,emT:0,emBeat:0,emK:0};
 }
 function skillRoll(){const d=S().bots,r=Math.random();if(d==='easy')return rand(.02,.2);if(d==='hard')return r<.4?rand(.45,.65):r<.85?rand(.65,.82):rand(.82,.92);return r<.5?rand(.05,.25):r<.85?rand(.25,.45):r<.97?rand(.45,.65):rand(.65,.8)}
 function newMatch(){
@@ -39,6 +39,7 @@ const cur=e=>e.sel?e.inv[e.sel]:null;
 function eye(e){return {x:e.x,y:e.y,h:e.h+1.55}}
 function hurt(o,dmg,src,storm,head){
   if(!o.alive||dmg<=0||G.over&&o===G.me)return;
+  o.emote=null;
   let d=dmg,toSh=0;
   if(!storm&&o.sh>0){toSh=Math.min(o.sh,d);o.sh-=toSh;d-=toSh}
   o.hp-=d;o.hurtT=1.2;
@@ -52,7 +53,7 @@ function kill(o,src,storm){
   o.alive=false;o.hp=0;G.alive--;o.place=G.alive+1;
   for(let i=1;i<6;i++)if(o.inv[i]){G.drops.push({x:o.x+rand(-1.3,1.3),y:o.y+rand(-1.3,1.3),h:o.h,it:o.inv[i]});o.inv[i]=null}
   for(const m of['wood','brick','metal'])if(o.mats[m]>=10)G.drops.push({x:o.x+rand(-1,1),y:o.y+rand(-1,1),h:o.h,it:{k:'m',id:m,n:Math.floor(Math.min(o.mats[m],200))}});
-  if(src&&src!==o&&!storm){src.kills++;if(src===G.me){SFX.elim();G.center={txt:'Eliminated '+o.name,t:2.2}}}
+  if(src&&src!==o&&!storm){src.kills++;if(src.bot&&src.onG&&Math.random()<.35){src.emote=pick(EMOTES).id;src.emT=0}if(src===G.me){SFX.elim();G.center={txt:'Eliminated '+o.name,t:2.2}}}
   addFeed(storm||!src?`<b>${esc(o.name)}</b> was taken by the storm`:`<b>${esc(src.name)}</b> eliminated ${esc(o.name)}`);
   G.fx.push({t:'poof',x:o.x,y:o.y,h:o.h+1,life:.7,max:.7});
   if(o.mesh)o.mesh.g.visible=false;
@@ -243,12 +244,18 @@ function skyTick(e,dt,mx,my){
   if(e.h<=s2.fl){e.h=s2.fl;e.sky=false;e.glide=false;e.onG=true;e.vh=0;e.justLanded=true;collideEnt(e);if(e===G.me){SFX.land();banner('Landed. Grab a weapon!')}}
 }
 function meTick(dt){
-  const e=G.me;e.a=G.yaw;e.pitch=G.pitch;
+  const e=G.me;if(!e.emote)e.a=G.yaw;e.pitch=G.pitch;
   if(!e.alive)return;
   const f=(act('up')?1:0)-(act('down')?1:0),s=(act('right')?1:0)-(act('left')?1:0);
   const mx=Math.cos(e.a)*f-Math.sin(e.a)*s,my=Math.sin(e.a)*f+Math.cos(e.a)*s;
   if(e.inBus){if((tap('jump')||mlTap)&&G.bus.d>25)jumpOut(e);return}
   if(e.sky){if(tap('jump')&&!e.glide){e.glide=true;SFX.deploy()}skyTick(e,dt,mx,my);return}
+  if(e.emote){
+    if(f||s||tap('jump')||ml||mr||!e.onG)e.emote=null;
+    else{const em=EM[e.emote];e.emT+=dt;if(!em.loop&&e.emT>em.dur)e.emote=null;
+      if(em.cat==='dance'){e.emBeat-=dt;if(e.emBeat<=0){e.emBeat+=.46;SFX.beat(null,e.emK++)}}
+      moveEnt(e,0,0,dt);e.wantFire=false;e.aiming=false;return}
+  }
   for(let i=1;i<=5;i++)if(tap('s'+i))select(e,i);
   if(G.wheel){const order=[0,1,2,3,4,5];let i=e.sel;i=(i+G.wheel+6)%6;select(e,order[i]);G.wheel=0}
   if(tap('pickaxe'))select(e,0);
@@ -305,6 +312,7 @@ function editReset(){const p=G.edit.p;p.mask=0;G.dirty.add(p);G.edit.sel.clear()
 function botTick(b,dt){
   if(!b.alive)return;
   if(b.inBus){if(G.bus.d/G.bus.len>=b.jumpAt)jumpOut(b);return}
+  if(b.emote){b.emT+=dt;const em=EM[b.emote];if(b.emT>(em.loop?3.5:em.dur)||!b.onG)b.emote=null;else{if(em.cat==='dance'){b.emBeat-=dt;if(b.emBeat<=0){b.emBeat+=.46;SFX.beat({x:b.x,y:b.y,h:b.h},b.emK++)}}moveEnt(b,0,0,dt);b.wantFire=false;return}}
   if(b.sky){const dx=b.goal.x-b.x,dy=b.goal.y-b.y,d=Math.hypot(dx,dy);b.a=Math.atan2(dy,dx);skyTick(b,dt,d>2?dx:0,d>2?dy:0);return}
   b.mats.wood=Math.min(300,b.mats.wood+dt*(1+b.skill*3));
   b.think-=dt;if(b.think<=0){b.think=.25+Math.random()*.1;botThink(b)}
@@ -438,9 +446,11 @@ addEventListener('keydown',e=>{
   if(['Space','Tab','KeyQ','KeyF','KeyG','KeyX','KeyC','KeyE','KeyV','KeyZ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)||e.code.startsWith('Digit'))e.preventDefault();
   if(e.code===S().binds.map&&!G.over){toggleMap();return}
   if(e.code==='Escape'&&noLock&&!G.over){pause($('#pause').hidden);return}
+  if(e.code===S().binds.emote){e.preventDefault();if(!e.repeat&&!G.ew)openWheel();return}
+  if(G.ew&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();playWheel(+e.code.slice(5)-1);return}
   if(!e.repeat){keys.add(e.code);taps.add(e.code)}
 });
-addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('keyup',e=>{keys.delete(e.code);if(G&&G.ew&&e.code===S().binds.emote)closeWheel(true)});
 addEventListener('blur',()=>{keys.clear();ml=mr=false});
 const cv=$('#cv');
 cv.addEventListener('mousedown',e=>{
@@ -456,10 +466,21 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{if(!G||G.build||G.edit)return;e.preventDefault();G.wheel=e.deltaY>0?1:-1},{passive:false});
 addEventListener('mousemove',e=>{
   if(!G||!inMatch())return;
+  if(G.ew){const w=G.ew;w.x+=e.movementX;w.y+=e.movementY;const l=Math.hypot(w.x,w.y);if(l>80){w.x*=80/l;w.y*=80/l}
+    const sel=l>18?(Math.round(Math.atan2(w.y,w.x)/(Math.PI/2))+5)%4:w.sel;if(sel!==w.sel){w.sel=sel;drawWheel();SFX.hover()}return}
   if(!locked&&!(dragging||noLock&&ml))return;
   const s=S().sens*(G.scope?.4:1)*.0021;
   G.yaw+=e.movementX*s;G.pitch=clamp(G.pitch+(S().invertY?-1:1)*e.movementY*s,-1.35,1.35);
 });
+/* emote wheel: hold B, move the mouse toward an emote, let go. Or press 1-4. */
+function openWheel(){const me=G.me;if(!live(me)||me.inBus||me.sky||G.over)return;G.ew={x:0,y:0,sel:-1};drawWheel()}
+function drawWheel(){const el=$('#ewheel'),w=G.ew,wh=(P.wheel||[]);el.hidden=false;
+  el.innerHTML='<div class="ewc">'+['up','right','down','left'].map((d,i)=>{const id=wh[i],em=id&&EM[id];return '<button class="ews '+d+(w.sel===i?' on':'')+'" data-ew="'+i+'" style="--rc:'+(em?RC[em.rar]:'#555')+'"><kbd>'+(i+1)+'</kbd><b>'+(em?esc(em.name):'Empty')+'</b>'+(em?'<span>'+(em.cat==='dance'?'Dance':'Victory')+'</span>':'')+'</button>'}).join('')+'<div class="ewmid">Emotes</div></div>'}
+function closeWheel(play){const w=G.ew;G.ew=null;$('#ewheel').hidden=true;if(play&&w&&w.sel>=0)playWheel(w.sel)}
+function playWheel(i){G.ew=null;$('#ewheel').hidden=true;const id=(P.wheel||[])[i],me=G.me;
+  if(!id){toast('That slot is empty. Add emotes to your wheel in the Locker.');return}
+  if(!live(me)||!me.onG||me.sky||me.inBus)return;me.emote=id;me.emT=0;me.emBeat=0;me.emK=0;G.build=null;G.edit=null;ml=false}
+$('#ewheel').addEventListener('mousedown',e=>{const b=e.target.closest('[data-ew]');if(b){e.stopPropagation();playWheel(+b.dataset.ew)}});
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function lockFail(){lockFails++;if(lockFails>=3&&!noLock){noLock=true;toast('Mouse lock is blocked on this computer. Hold the right mouse button and drag to look around.')}}
 document.addEventListener('pointerlockerror',lockFail);
@@ -469,6 +490,7 @@ document.addEventListener('pointerlockchange',()=>{
   if(!locked&&inMatch()&&!G.over&&$('#mapo').hidden&&!noLock)pause(true);
 });
 function pause(on){
+  if(G&&G.ew){G.ew=null;$('#ewheel').hidden=true}
   $('#pause').hidden=!on;if(!on&&!noLock)lock();ml=mr=false;keys.clear();
   if(on)$('#ctrlList').innerHTML=ACTIONS.filter(([a])=>!a.startsWith('s')||a==='sprint').map(([a,l])=>`<b>${keyName(S().binds[a])}</b><span>${l}</span>`).join('')+'<b>Mouse</b><span>Look around</span><b>Left click</b><span>Fire / build / heal</span><b>Right click</b><span>Aim</span><b>Wheel</b><span>Switch slot</span>';
 }
@@ -732,10 +754,10 @@ function renderGame(dt){
     if(!m.g.visible)continue;
     m.g.position.set(e.x,e.h,e.y);m.g.rotation.y=-e.a;
     m.glider.visible=e.sky&&e.glide;if(m.glider.visible)ensureGlider(e);
-    const it=cur(e);setGun(m,it);m.gun.visible=!e.sky;
+    const it=cur(e);setGun(m,it);m.gun.visible=!e.sky&&!e.emote;
     const aim=e===me?Math.asin(clamp(G.cam.dz,-1,1)):0;
-    const mode=e.sky?(e.glide?'glide':'sky'):e.useT>0?'heal':e.swingT>0||!it||it.k==='w'&&W[it.id].melee?'melee':it.k==='w'?'gun':'idle';
-    poseChar(m,{t:G.t,walk:e.walk,moving:e.moving&&e.onG,aim,mode,swing:Math.max(0,e.swingT)});
+    const mode=e.emote?'emote':e.sky?(e.glide?'glide':'sky'):e.useT>0?'heal':e.swingT>0||!it||it.k==='w'&&W[it.id].melee?'melee':it.k==='w'?'gun':'idle';
+    poseChar(m,{t:G.t,walk:e.walk,moving:e.moving&&e.onG,aim,mode,swing:Math.max(0,e.swingT),emote:e.emote,et:e.emT});
     if(e.mesh.flash>0)e.mesh.flash-=dt;
   }
   /* storm */
@@ -785,7 +807,8 @@ function renderGame(dt){
 function updateCam(dt){
   const me=G.me,b=G.bus;
   G.scope=!!(mr&&curScope()&&live(me)&&!G.build&&!G.edit);
-  const fovT=G.scope?32:mr&&live(me)&&!G.build&&!G.edit?S().fov-12:S().fov;
+  const cw=live(me)&&cur(me),sgun=cw&&cw.k==='w'&&W[cw.id].cls==='shotgun';
+  const fovT=G.scope?32:mr&&live(me)&&!G.build&&!G.edit?S().fov-(sgun?20:14):S().fov;
   if(Math.abs(cam.fov-fovT)>.1){cam.fov=lerp(cam.fov,fovT,Math.min(1,dt*14));cam.updateProjectionMatrix()}
   let fx,fy,fz,dist,sh,up;
   if(me.inBus&&me.alive){fx=b.x;fy=b.y;fz=SHIP_H+4;dist=40;sh=0;up=4}
@@ -818,8 +841,15 @@ function hud(dt){
   $('#storm-vig').style.opacity=outsideStorm(me)&&me.alive?.75:0;
   $('#scopeO').hidden=!G.scope;$('#xh').hidden=G.scope||me.inBus;
   const it=cur(me);
-  const spr=it&&it.k==='w'&&!W[it.id].melee?(W[it.id].spr*(me.aiming&&W[it.id].aspr!=null?W[it.id].aspr/W[it.id].spr:1)*(me.moving?1.35:1)*(me.onG?1:1.7)):.01;
-  const gap=clamp(4+spr*innerHeight*.9,4,70);$('#xh').style.setProperty('--g',gap+'px');
+  /* crosshair: lines for guns, a spread circle for shotguns, a dot for the pickaxe, red over an enemy */
+  const xw=it&&it.k==='w'?W[it.id]:null,xh=$('#xh');
+  let kind=G.build||G.edit?'build':!xw||xw.melee?'dot':xw.cls==='shotgun'?'ring':'cross',spr=0;
+  if(xw&&!xw.melee)spr=(me.aiming&&xw.aspr!=null?xw.aspr:xw.spr)*(me.moving?1.35:1)*(me.onG?1:1.7)*(me.aiming&&xw.cls!=='shotgun'?.6:1);
+  const px=spr/Math.tan(cam.fov*Math.PI/360)*innerHeight/2;
+  xh.dataset.k=kind;xh.style.setProperty('--g',clamp(px+3,3,90)+'px');xh.style.setProperty('--r',clamp(px,10,140)+'px');
+  G.xhT=(G.xhT||0)-1;if(G.xhT<=0&&me.alive&&!me.inBus){G.xhT=4;const c=G.cam,st=G.camDist*.85,h=rayWorld(c.x+c.dx*st,c.y+c.dy*st,c.z+c.dz*st,c.dx,c.dy,c.dz,xw&&!xw.melee?xw.range*1.3:4,{ignore:me});G.xhE=h.kind==='ent'}
+  xh.classList.toggle('enemy',!!G.xhE);
+  $('#adsO').hidden=!(me.aiming&&xw&&!xw.melee&&!G.scope&&me.alive);$('#adsO').classList.toggle('sg',!!(xw&&xw.cls==='shotgun'));
   $('#clickplay').hidden=locked||noLock||!$('#pause').hidden||!!G.over||!$('#mapo').hidden;
   /* damage direction */
   const dd=$('#dmgdir');if(G.dmgDir&&G.dmgDir.t>0){dd.hidden=false;dd.style.opacity=Math.min(1,G.dmgDir.t);dd.style.transform=`translate(-50%,-50%) rotate(${angD(G.yaw,G.dmgDir.a)}rad)`}else dd.hidden=true;

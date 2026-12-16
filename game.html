@@ -140,7 +140,28 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #xh i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0008}
 #xh .l{width:10px;height:2px;top:-1px;right:var(--g)}#xh .r{width:10px;height:2px;top:-1px;left:var(--g)}
 #xh .u{width:2px;height:10px;left:-1px;bottom:var(--g)}#xh .d{width:2px;height:10px;left:-1px;top:var(--g)}
-#xh .dot{width:3px;height:3px;left:-1.5px;top:-1.5px}
+#xh .dot{width:4px;height:4px;left:-2px;top:-2px;border-radius:50%}
+#xh .ring{display:none;position:absolute;left:calc(-1 * var(--r));top:calc(-1 * var(--r));width:calc(2 * var(--r));height:calc(2 * var(--r));border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #0008;background:none;transition:all .08s}
+#xh i:not(.ring){transition:all .08s}
+#xh[data-k=ring] .ring{display:block}
+#xh[data-k=ring] .l,#xh[data-k=ring] .r{width:7px;right:calc(var(--r) - 3px)}#xh[data-k=ring] .r{left:calc(var(--r) - 3px);right:auto}
+#xh[data-k=ring] .u,#xh[data-k=ring] .d{height:7px;bottom:calc(var(--r) - 3px)}#xh[data-k=ring] .d{top:calc(var(--r) - 3px);bottom:auto}
+#xh[data-k=dot] .l,#xh[data-k=dot] .r,#xh[data-k=dot] .u,#xh[data-k=dot] .d{display:none}
+#xh[data-k=build] .l,#xh[data-k=build] .r,#xh[data-k=build] .u,#xh[data-k=build] .d{width:6px;height:6px;--g:4px}
+#xh.enemy i:not(.ring){background:#ff3b3f}#xh.enemy .ring{border-color:#ff3b3f}
+#adsO{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 45%,#0006 100%)}
+#adsO.sg{background:radial-gradient(ellipse at 50% 50%,transparent 38%,#0008 100%)}
+#ewheel{position:absolute;inset:0;display:grid;place-items:center;z-index:4;background:#0005;pointer-events:auto}
+.ewc{position:relative;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,#000a 0 30%,#14141bdd 31%);border:2px solid #ffffff22}
+.ews{position:absolute;width:120px;height:88px;display:grid;place-items:center;align-content:center;gap:2px;background:#ffffff0c;border:2px solid transparent;color:#fff;font-family:"Chakra Petch",sans-serif;border-bottom:3px solid var(--rc)}
+.ews b{font-size:15px;line-height:1.1}.ews span{font-size:11px;color:var(--muted);font-family:Inter,sans-serif}.ews kbd{font-size:11px;opacity:.7;font-family:inherit}
+.ews.on{background:color-mix(in srgb,var(--rc) 45%,#000);border-color:#fff;transform:scale(1.08)}
+.ews.up{left:120px;top:14px}.ews.down{left:120px;bottom:14px}.ews.left{left:10px;top:136px}.ews.right{right:10px;top:136px}
+.ewmid{position:absolute;inset:0;display:grid;place-items:center;font-family:"Chakra Petch",sans-serif;font-size:14px;color:var(--muted);pointer-events:none}
+.wheelrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.wslot{min-height:54px;background:#0e0e11;border:1px solid var(--line);border-bottom:3px solid var(--rc,#333);font-weight:700;font-size:13px;padding:4px}
+.wslot small{display:block;color:var(--muted);font-weight:500}
+.card .tag{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;background:#000b;padding:2px 7px;text-transform:uppercase;letter-spacing:.05em}
 #hitm{position:absolute;left:50%;top:50%;width:30px;height:30px;translate:-50% -50%;opacity:0;transition:opacity .15s}
 #hitm.on{opacity:1;transition:none}#hitm.head path{stroke:#ffd23f}
 #scopeO{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 min(36vh,36vw),#000 calc(min(36vh,36vw) + 2px))}
@@ -255,7 +276,7 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <div class="mm"><canvas id="mini" width="200" height="200"></canvas>
       <div class="info"><div><span>Alive</span><b id="aliveN">51</b></div><div><span>Kills</span><b id="killN">0</b></div><div id="stormT">Storm</div></div></div>
     <div id="center"></div>
-    <div id="xh"><i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i><i class="dot"></i></div>
+    <div id="adsO" hidden></div><div id="xh" data-k="cross"><i class="ring"></i><i class="l"></i><i class="r"></i><i class="u"></i><i class="d"></i><i class="dot"></i></div>
     <svg id="hitm" viewBox="0 0 30 30"><path d="M3 3l7 7M27 3l-7 7M3 27l7-7M27 27l-7-7" stroke="#fff" stroke-width="3"/></svg>
     <div id="prompt" hidden></div>
     <div id="usebar" hidden><span id="useTxt"></span><div class="bar"><i id="useI"></i></div></div>
@@ -268,7 +289,8 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <div class="rightbot"><div id="builds"></div><div id="mats"></div></div>
     <div id="nums"></div>
   </div>
-  <div id="clickplay" hidden><div><b>Click to play</b><span>Your mouse controls the camera. Press Esc to pause.</span></div></div>
+  <div id="ewheel" hidden></div>
+  <div id="clickplay" hidden><div><b>Click to play</b><span>Your mouse controls the camera. Hold B for emotes. Press Esc to pause.</span></div></div>
   <div class="overlay" id="pause" hidden><div class="panel">
     <h2>Paused</h2>
     <button class="btn" id="resume">Resume</button>
@@ -294,10 +316,10 @@ window.FIREBASE_CONFIG = {
   appId: "1:363554250594:web:3375b10bb3023e456c163b"
 };
 </script>
-<script src="dr-art.js?v=3"></script>
-<script src="dr-world.js?v=3"></script>
-<script src="dr-match.js?v=5"></script>
-<script src="dr-lobby.js?v=4"></script>
+<script src="dr-art.js?v=6"></script>
+<script src="dr-world.js?v=6"></script>
+<script src="dr-match.js?v=6"></script>
+<script src="dr-lobby.js?v=6"></script>
 <script>boot();</script>
 </body>
 </html>

@@ -19,9 +19,9 @@ const RC={common:'#a4a9b0',uncommon:'#4cc05f',rare:'#3d8bff',epic:'#b45cff',lege
 const RM={common:1,uncommon:1.06,rare:1.12,epic:1.19,legendary:1.26};
 const RRL={common:1,uncommon:.95,rare:.9,epic:.85,legendary:.8};
 const W={
-  pump:  {name:'Breaker pump',     cls:'shotgun',dmg:11, pel:10,rate:1.05,mag:5,  rel:4.4,spr:.075,range:14, fall:.7,pref:5,head:1.5},
-  tri:   {name:'Tri-mag shotgun',  cls:'shotgun',dmg:8,  pel:8, rate:.42, mag:3,  rel:1.3,spr:.07, range:13, fall:.65,pref:5,head:1.5},
-  ranger:{name:'Ranger shotgun',   cls:'shotgun',dmg:6.5,pel:8, rate:.7,  mag:8,  rel:3.3,spr:.035,range:22, fall:.55,pref:9,head:1.5},
+  pump:  {name:'Breaker pump',     cls:'shotgun',dmg:11, pel:10,rate:1.05,mag:5,  rel:4.4,spr:.075,aspr:.05,range:15, fall:.7,pref:5,head:1.5},
+  tri:   {name:'Tri-mag shotgun',  cls:'shotgun',dmg:8,  pel:8, rate:.42, mag:3,  rel:1.3,spr:.07,aspr:.048,range:14, fall:.65,pref:5,head:1.5},
+  ranger:{name:'Ranger shotgun',   cls:'shotgun',dmg:6.5,pel:8, rate:.7,  mag:8,  rel:3.3,spr:.035,aspr:.022,range:24, fall:.55,pref:9,head:1.5},
   reddot:{name:'Red-dot rifle',    cls:'rifle',  dmg:33, pel:1, rate:.22, mag:25, rel:2.3,spr:.018,aspr:.002,range:110,scope:1,pref:28,head:1.75},
   swift: {name:'Swift rifle',      cls:'rifle',  dmg:26, pel:1, rate:.12, mag:30, rel:2.1,spr:.014,aspr:.006,range:80,pref:20,head:1.6},
   buzz:  {name:'Buzz SMG',         cls:'smg',    dmg:15, pel:1, rate:.065,mag:35, rel:1.9,spr:.035,range:22, fall:.45,pref:8,head:1.5},
@@ -67,6 +67,56 @@ const SKINS=[
   skin:'#a8714f',hair:['none'],eyes:'#333333',top:['armor','#d4a017','#3b2c06'],legs:'#2b2205',boots:'#d4a017',gloves:'#d4a017',head:['helmet','#d4a017'],x:{visor:'#fff6c2',cape:'#f2d24b',pads:'#d4a017'}},
  {id:'warden',name:'Crimson Warden',rar:'legendary',price:2000,src:'shop',bio:'Guardian of Crimson Keep.',
   skin:'#e6c0a3',hair:['long','#f2f0ee'],eyes:'#ff3b3f',top:['suit','#7a0f16','#f2f0ee'],legs:'#1a0507',boots:'#1a0507',gloves:'#1a0507',head:['none'],x:{coat:'#7a0f16',pads:'#2a2228',cape:'#a4161a',belt:'#d4a017',glow:'#ff3b3f'}},
+ {id:'medic',name:'Field Medic',rar:'uncommon',price:500,src:'shop',bio:'Patches up the squad mid-fight.',
+  skin:'#d9a37e',hair:['bun','#3a2416'],eyes:'#3a2416',top:['jacket','#f2f0ee','#e5383b'],legs:'#3d4a5c',boots:'#222222',gloves:'#7ee8fa',head:['cap','#e5383b'],x:{backpack:'#f2f0ee',belt:'#e5383b'}},
+ {id:'lumber',name:'Timberjack',rar:'uncommon',price:500,src:'shop',bio:'Can clear a forest before the storm closes.',
+  skin:'#c08a63',hair:['curly','#5a2e14'],eyes:'#3a2416',top:['jacket','#b3261e','#222222'],legs:'#2f4a6b',boots:'#6b4a2b',gloves:'#8a5a2b',head:['beanie','#2f2f2f'],x:{belt:'#3a2a1a',backpack:'#6b4a2b'}},
+ {id:'skater',name:'Kickflip',rar:'uncommon',price:500,src:'shop',bio:'Never walks when there is a ramp nearby.',
+  skin:'#8d5a3b',hair:['short','#1c1410'],eyes:'#2a1a10',top:['hoodie','#f2a531','#222222'],legs:'#3a3a44',boots:'#f2f0ee',gloves:null,head:['cap','#3d8bff','back'],x:{}},
+ {id:'coral',name:'Coral Reef',rar:'rare',price:800,src:'shop',bio:'Swims every lake on the island.',
+  skin:'#f0c7a0',hair:['long','#ff7a8a'],eyes:'#1fa3a3',top:['suit','#1fa3a3','#ff7a8a'],legs:'#0f6b6b',boots:'#ff7a8a',gloves:null,head:['none'],x:{goggles:'#ff7a8a',gogglesUp:true,belt:'#ffd166'}},
+ {id:'circuit',name:'Circuit',rar:'rare',price:800,src:'shop',bio:'Hacked the drop ship once. Just for fun.',
+  skin:'#5c3a26',hair:['mohawk','#4cc05f'],eyes:'#4cc05f',top:['armor','#1a1f24','#4cc05f'],legs:'#11161a',boots:'#4cc05f',gloves:'#11161a',head:['none'],x:{visor:'#4cc05f',glow:'#4cc05f',pads:'#2a3238'}},
+ {id:'bloom',name:'Night Bloom',rar:'rare',price:800,src:'shop',bio:'Only comes out after sunset.',
+  skin:'#e6c0a3',hair:['ponytail','#2a1640'],eyes:'#b45cff',top:['parka','#2a1640','#e07ad8'],legs:'#1a0f2a',boots:'#e07ad8',gloves:'#2a1640',head:['hood','#2a1640'],x:{scarf:'#e07ad8',glow:'#e07ad8'}},
+ {id:'outlaw',name:'Dust Outlaw',rar:'epic',price:1200,src:'shop',bio:'Wanted in every town on the island.',
+  skin:'#c48a5c',hair:['long','#2b1d12'],eyes:'#2b1d12',top:['wrap','#6b4a2b','#c9a26b'],legs:'#3a2e22',boots:'#4a3020',gloves:'#4a3020',head:['bandana','#8a1f1f'],x:{mask:'#8a1f1f',coat:'#5a3d22',belt:'#c9a26b'}},
+ {id:'glacier',name:'Glacier Knight',rar:'epic',price:1200,src:'shop',bio:'Armour carved from mountain ice.',metal:true,
+  skin:'#f3d6c4',hair:['none'],eyes:'#7ee8fa',top:['armor','#bfe6f5','#4a90b8'],legs:'#4a90b8',boots:'#bfe6f5',gloves:'#bfe6f5',head:['knight','#bfe6f5'],x:{plume:'#7ee8fa',pads:'#bfe6f5',cape:'#4a90b8',glow:'#7ee8fa'}},
+ {id:'jester',name:'Wildcard',rar:'epic',price:1200,src:'shop',bio:'Nobody knows what Wildcard will do next. Not even Wildcard.',
+  skin:'#f0c7a0',hair:['spiky','#b45cff'],eyes:'#f2a531',top:['suit','#b45cff','#f2a531'],legs:'#f2a531',boots:'#b45cff',gloves:'#f2f0ee',head:['none'],x:{face:'#f2f0ee',scarf:'#f2a531',cape:'#b45cff'}},
+ {id:'solar',name:'Solar Flare',rar:'legendary',price:2000,src:'shop',bio:'Burns brighter than the storm.',metal:true,
+  skin:'#a8714f',hair:['none'],eyes:'#ffd166',top:['armor','#ff8a3d','#3b1d17'],legs:'#3b1d17',boots:'#ff8a3d',gloves:'#ffd166',head:['helmet','#ff8a3d'],x:{visor:'#ffd166',glow:'#ffd166',pads:'#ffd166',cape:'#ff6b35'}},
+ {id:'shadow',name:'Shadow Fox',rar:'legendary',price:2000,src:'shop',bio:'Silent, quick, and always one step ahead.',
+  skin:'#d8b49a',hair:['spiky','#ff6b35'],eyes:'#ff6b35',top:['suit','#16151a','#ff6b35'],legs:'#16151a',boots:'#0d0d10',gloves:'#ff6b35',head:['hood','#16151a'],x:{mask:'#16151a',glow:'#ff6b35',scarf:'#ff6b35',belt:'#ff6b35'}},
+ /* sweat skins */
+ {id:'zeroping',name:'Zero Ping',rar:'epic',price:1200,src:'shop',cat:'sweat',bio:'Edits faster than you can blink.',
+  skin:'#e0ac85',hair:['short','#111111'],eyes:'#2a1a10',top:['hoodie','#111111','#f2f0ee'],legs:'#1a1a1a',boots:'#f2f0ee',gloves:'#111111',head:['cap','#111111','back'],x:{headset:'#1a1a1a',mic:'#ff3b3f',mask:'#111111'}},
+ {id:'tryhard',name:'Tryhard',rar:'rare',price:800,src:'shop',cat:'sweat',bio:'Plays every match like it is the world final.',
+  skin:'#c99671',hair:['spiky','#f2f0ee'],eyes:'#3d8bff',top:['hoodie','#f2f0ee','#111111'],legs:'#111111',boots:'#111111',gloves:null,head:['none'],x:{headset:'#f2f0ee',mic:'#3d8bff'}},
+ {id:'boxer',name:'Box Fighter',rar:'rare',price:800,src:'shop',cat:'sweat',bio:'Lives inside a one-by-one.',
+  skin:'#8d5a3b',hair:['short','#1c1410'],eyes:'#2a1a10',top:['hoodie','#2bd96b','#111111'],legs:'#1a1a1a',boots:'#2bd96b',gloves:'#111111',head:['cap','#111111'],x:{headset:'#111111',mic:'#2bd96b'}},
+ {id:'editq',name:'Edit Queen',rar:'epic',price:1200,src:'shop',cat:'sweat',bio:'Window, door, gone.',
+  skin:'#f0c7a0',hair:['ponytail','#111111'],eyes:'#ff4fa3',top:['hoodie','#ff4fa3','#111111'],legs:'#111111',boots:'#ff4fa3',gloves:null,head:['none'],x:{headset:'#111111',mic:'#ff4fa3',shades:'#ff4fa3'}},
+ {id:'cracked',name:'Cracked',rar:'legendary',price:2000,src:'shop',cat:'sweat',bio:'Ninety-degrees to the sky before you can reload.',
+  skin:'#d8b49a',hair:['spiky','#b45cff'],eyes:'#b45cff',top:['suit','#0d0d10','#b45cff'],legs:'#0d0d10',boots:'#b45cff',gloves:'#0d0d10',head:['hood','#0d0d10'],x:{shades:'#b45cff',glow:'#b45cff',scarf:'#b45cff',headset:'#0d0d10',mic:'#b45cff',cape:'#2a0f40'}},
+ {id:'sweatlord',name:'Sweat Lord',rar:'legendary',price:2000,src:'shop',cat:'sweat',bio:'Has never once landed anywhere quiet.',metal:true,
+  skin:'#a8714f',hair:['mohawk','#00e5ff'],eyes:'#00e5ff',top:['armor','#16181c','#00e5ff'],legs:'#0d0f12',boots:'#00e5ff',gloves:'#16181c',head:['none'],x:{glow:'#00e5ff',mask:'#16181c',shades:'#00e5ff',headset:'#16181c',mic:'#00e5ff',pads:'#16181c'}},
+ /* pro skins */
+ {id:'procrimson',name:'Crimson Pro',rar:'rare',price:800,src:'shop',cat:'pro',bio:'Team Crimson. Season 1 champions.',
+  skin:'#c99671',hair:['short','#2b1d12'],eyes:'#2b1d12',top:['tee','#e5383b','#f2f0ee'],legs:'#111111',boots:'#f2f0ee',gloves:null,head:['cap','#e5383b','back'],x:{jersey:'#f2f0ee',headset:'#111111',mic:'#e5383b'}},
+ {id:'profrost',name:'Frost Pro',rar:'rare',price:800,src:'shop',cat:'pro',bio:'Team Frost. Ice cold in the endgame.',
+  skin:'#f3d6c4',hair:['curly','#e8eef5'],eyes:'#4aa3df',top:['tee','#3d8bff','#f2f0ee'],legs:'#1d2a44',boots:'#f2f0ee',gloves:null,head:['none'],x:{jersey:'#f2f0ee',headset:'#f2f0ee',mic:'#7ee8fa'}},
+ {id:'caster',name:'The Caster',rar:'uncommon',price:500,src:'shop',cat:'pro',bio:'"And they take the final circle!"',
+  skin:'#8d5a3b',hair:['short','#111111'],eyes:'#2a1a10',top:['suit','#2a2a31','#e5383b'],legs:'#2a2a31',boots:'#111111',gloves:null,head:['none'],x:{headset:'#111111',mic:'#f2f0ee'}},
+ {id:'streamer',name:'Live Streamer',rar:'epic',price:1200,src:'shop',cat:'pro',bio:'Ten thousand viewers. Zero pressure.',
+  skin:'#e0ac85',hair:['curly','#5a2e14'],eyes:'#b45cff',top:['hoodie','#6b2bd6','#00e5ff'],legs:'#1a1a24',boots:'#00e5ff',gloves:null,head:['none'],x:{headset:'#f2f0ee',mic:'#00e5ff',glow:'#00e5ff'}},
+ {id:'captain',name:'Team Captain',rar:'epic',price:1200,src:'shop',cat:'pro',bio:'Calls every rotation.',
+  skin:'#5c3a26',hair:['short','#111111'],eyes:'#2a1a10',top:['tee','#111111','#f2c94c'],legs:'#111111',boots:'#f2c94c',gloves:'#111111',head:['none'],x:{jersey:'#f2c94c',headset:'#f2c94c',mic:'#f2c94c',shades:'#222222'}},
+ {id:'champ',name:'World Champ',rar:'legendary',price:2000,src:'shop',cat:'pro',bio:'Lifted the trophy. Kept the crown.',metal:true,
+  skin:'#c99671',hair:['short','#1c1410'],eyes:'#f2c94c',top:['armor','#f2c94c','#111111'],legs:'#111111',boots:'#f2c94c',gloves:'#111111',head:['crown','#f2c94c'],x:{jersey:'#111111',headset:'#111111',mic:'#f2c94c',shades:'#111111',cape:'#f2c94c',glow:'#f2c94c'}},
+ {id:'void',name:'Void Walker',rar:'legendary',price:2000,src:'shop',bio:'Stepped out of the storm and never went back.',
+  skin:'#d8b49a',hair:['none'],eyes:'#b45cff',top:['suit','#0b0b14','#7a2bd6'],legs:'#0b0b14',boots:'#0b0b14',gloves:'#7a2bd6',head:['hood','#0b0b14'],x:{face:'#120a24',glow:'#c77dff',cape:'#3a0f6b',pads:'#2a1640',scarf:'#7a2bd6'}},
  /* battle pass */
  {id:'dawn',name:'Dawnbreaker',rar:'epic',price:0,src:'bp-prem',bio:'Season 1 battle pass. The first light of Crimson Dawn.',
   skin:'#f0c7a0',hair:['mohawk','#ff6b35'],eyes:'#f2a531',top:['armor','#f2a531','#5a1018'],legs:'#5a1018',boots:'#2a0a0e',gloves:'#2a0a0e',head:['none'],x:{pads:'#f2a531',cape:'#ff6b35',goggles:'#ffd166',gogglesUp:true}},
@@ -81,7 +131,28 @@ const SKINS=[
  {id:'sovereign',name:'Crimson Sovereign',rar:'legendary',price:0,src:'bp-prem',bio:'Season 1 battle pass, final tier. Rules the island.',metal:true,
   skin:'#efd2bd',hair:['long','#0b0b0d'],eyes:'#ff3b3f',top:['armor','#e5383b','#0b0b0d'],legs:'#0b0b0d',boots:'#e5383b',gloves:'#0b0b0d',head:['crown','#f2c94c'],x:{cape:'#e5383b',pads:'#0b0b0d',coat:'#0b0b0d',glow:'#ff3b3f'}}
 ];
+for(const s of SKINS){if(!s.cat)s.cat=['viper','phantom','neon','shadow','circuit','jester'].includes(s.id)?'sweat':'classic'}
 const SK=Object.fromEntries(SKINS.map(s=>[s.id,s]));
+/* emotes: cat victory or dance; loop = keeps going until you move */
+const EMOTES=[
+ {id:'wave',name:'Hey There',rar:'common',price:0,src:'free',cat:'victory',dur:2.4,snap:.5},
+ {id:'cheer',name:'Fist Pump',rar:'common',price:0,src:'free',cat:'victory',dur:2.6,snap:.3},
+ {id:'salute',name:'Salute',rar:'uncommon',price:0,src:'bp-free',cat:'victory',dur:2.2,snap:1},
+ {id:'robot',name:'Circuit Breaker',rar:'rare',price:0,src:'bp-prem',cat:'dance',loop:true,snap:.4},
+ {id:'clap',name:'Slow Clap',rar:'uncommon',price:300,src:'shop',cat:'victory',dur:3,snap:.11},
+ {id:'flex',name:'Power Flex',rar:'uncommon',price:300,src:'shop',cat:'victory',dur:2.5,snap:.3},
+ {id:'laugh',name:'Belly Laugh',rar:'uncommon',price:300,src:'shop',cat:'victory',dur:2.6,snap:.4},
+ {id:'bow',name:'Take a Bow',rar:'rare',price:500,src:'shop',cat:'victory',dur:2.4,snap:1},
+ {id:'trophy',name:'Trophy Lift',rar:'epic',price:800,src:'shop',cat:'victory',dur:2.8,snap:.2},
+ {id:'spin',name:'Tornado Spin',rar:'rare',price:500,src:'shop',cat:'victory',dur:2.4,snap:.15},
+ {id:'hype',name:'Hype Jumps',rar:'rare',price:500,src:'shop',cat:'dance',loop:true,snap:.4},
+ {id:'shuffle',name:'Step Shuffle',rar:'rare',price:500,src:'shop',cat:'dance',loop:true,snap:.2},
+ {id:'headbang',name:'Headbanger',rar:'epic',price:800,src:'shop',cat:'dance',loop:true,snap:.2},
+ {id:'groove',name:'Crimson Groove',rar:'epic',price:800,src:'shop',cat:'dance',loop:true,snap:.3},
+ {id:'swim',name:'Land Swim',rar:'epic',price:800,src:'shop',cat:'dance',loop:true,snap:.3},
+ {id:'noodle',name:'Noodle Arms',rar:'legendary',price:1200,src:'shop',cat:'dance',loop:true,snap:.5}
+];
+const EM=Object.fromEntries(EMOTES.map(e=>[e.id,e]));
 const GLIDERS=[
  {id:'standard',name:'Standard Issue',rar:'common',price:0,src:'free',type:'delta',c1:'#e5383b',c2:'#2a2a31'},
  {id:'canopy',name:'Field Canopy',rar:'uncommon',price:400,src:'shop',type:'chute',c1:'#55663f',c2:'#d8d0bd'},
@@ -89,16 +160,20 @@ const GLIDERS=[
  {id:'kite',name:'Paper Kite',rar:'uncommon',price:0,src:'bp-free',type:'delta',c1:'#f2f0ee',c2:'#3d8bff'},
  {id:'lantern',name:'Sky Lantern',rar:'rare',price:0,src:'bp-prem',type:'chute',c1:'#f2a531',c2:'#a4161a'},
  {id:'comet',name:'Ember Comet',rar:'rare',price:0,src:'bp-free',type:'delta',c1:'#ff8a3d',c2:'#3b1d17'},
- {id:'dawnwing',name:'Dawn Wing',rar:'epic',price:0,src:'bp-prem',type:'wing',c1:'#ff6b35',c2:'#f2a531'}
+ {id:'dawnwing',name:'Dawn Wing',rar:'epic',price:0,src:'bp-prem',type:'wing',c1:'#ff6b35',c2:'#f2a531'},
+ {id:'stormchute',name:'Storm Chaser',rar:'rare',price:600,src:'shop',type:'chute',c1:'#7a2bd6',c2:'#00e5ff'},
+ {id:'neonwing',name:'Neon Wing',rar:'epic',price:900,src:'shop',type:'wing',c1:'#00e5ff',c2:'#ff4fa3'},
+ {id:'goldwing',name:'Golden Delta',rar:'legendary',price:1500,src:'shop',type:'delta',c1:'#f2c94c',c2:'#111111'},
+ {id:'arrow',name:'Green Arrow',rar:'uncommon',price:400,src:'shop',type:'delta',c1:'#2bd96b',c2:'#111111'}
 ];
 const GL=Object.fromEntries(GLIDERS.map(g=>[g.id,g]));
 /* Battle pass: Season 1, Crimson Dawn */
 const BP_PRICE=100, XP_TIER=400, BP_TIERS=20;
-const BP_FREE={2:{c:25},4:{g:'kite'},5:{c:50},8:{c:50},10:{s:'volt'},12:{c:50},15:{c:75},18:{g:'comet'},20:{c:100}};
-const BP_PREM={1:{s:'dawn'},3:{c:50},5:{g:'lantern'},6:{s:'signal'},7:{c:50},9:{c:100},11:{s:'ash'},13:{c:75},14:{g:'dawnwing'},16:{s:'copper'},17:{c:100},19:{c:100},20:{s:'sovereign'}};
+const BP_FREE={2:{c:25},4:{g:'kite'},5:{c:50},8:{e:'salute'},10:{s:'volt'},12:{c:50},15:{c:75},18:{g:'comet'},20:{c:100}};
+const BP_PREM={1:{s:'dawn'},3:{c:50},5:{g:'lantern'},6:{s:'signal'},7:{c:50},9:{c:100},11:{s:'ash'},13:{e:'robot'},14:{g:'dawnwing'},16:{s:'copper'},17:{c:100},19:{c:100},20:{s:'sovereign'}};
 
-const ACTIONS=[['up','Move forward'],['down','Move back'],['left','Move left'],['right','Move right'],['sprint','Sprint'],['jump','Jump / drop'],['reload','Reload / reset edit'],['use','Open / pick up'],['pickaxe','Pickaxe'],['wall','Build wall'],['floor','Build floor'],['ramp','Build ramp'],['cone','Build cone'],['mat','Change material'],['edit','Edit'],['map','Map'],['s1','Slot 1'],['s2','Slot 2'],['s3','Slot 3'],['s4','Slot 4'],['s5','Slot 5']];
-const DEF_BINDS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sprint:'ShiftLeft',jump:'Space',reload:'KeyR',use:'KeyE',pickaxe:'KeyF',wall:'KeyQ',floor:'KeyC',ramp:'KeyV',cone:'KeyZ',mat:'KeyX',edit:'KeyG',map:'KeyM',s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4',s5:'Digit5'};
+const ACTIONS=[['up','Move forward'],['down','Move back'],['left','Move left'],['right','Move right'],['sprint','Sprint'],['jump','Jump / drop'],['reload','Reload / reset edit'],['use','Open / pick up'],['pickaxe','Pickaxe'],['wall','Build wall'],['floor','Build floor'],['ramp','Build ramp'],['cone','Build cone'],['mat','Change material'],['edit','Edit'],['emote','Emote wheel (hold)'],['map','Map'],['s1','Slot 1'],['s2','Slot 2'],['s3','Slot 3'],['s4','Slot 4'],['s5','Slot 5']];
+const DEF_BINDS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sprint:'ShiftLeft',jump:'Space',reload:'KeyR',use:'KeyE',pickaxe:'KeyF',wall:'KeyQ',floor:'KeyC',ramp:'KeyV',cone:'KeyZ',mat:'KeyX',edit:'KeyG',emote:'KeyB',map:'KeyM',s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4',s5:'Digit5'};
 const DEF_SET={edit:'simple',autoSprint:false,dmgNums:true,bots:'mixed',sens:1,invertY:false,fov:80,vMaster:.8,vMusic:.5,vSfx:.85,quality:'high',binds:DEF_BINDS};
 const keyName=c=>!c?'-':c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.replace('Left','').replace('Right',' R').replace('Arrow','')||c;
 
@@ -196,6 +271,18 @@ function makeCharacter(s,hq){
   if(X.mask)add(cg('mask',()=>new THREE.CylinderGeometry(.137,.12,.09,18,1,true,Math.PI/2-1.15,2.3)),M(X.mask,{ds:1}),0,.07,0,head);
   if(X.goggles){const up=X.gogglesUp,y=up?.215:.14;const band=add(cg('gband',()=>new THREE.TorusGeometry(.142,.012,6,26).rotateX(Math.PI/2)),M('#222222'),0,y,0,head);band.rotation.z=up?.35:0;
     for(const sd of[-1,1]){const l=add(cg('glens',()=>new THREE.CylinderGeometry(.034,.034,.03,12).rotateZ(Math.PI/2)),M(X.goggles,{e:.35}),up?.11:.135,up?.25:.135,sd*.048,head);if(up)l.rotation.z=.6}}
+  if(X.shades){add(cg('shades',()=>new THREE.BoxGeometry(.025,.045,.2)),M(X.shades,{m:1}),.128,.135,0,head);
+    add(cg('shadeb',()=>new THREE.BoxGeometry(.018,.012,.21)),M('#111111'),.13,.158,0,head)}
+  if(X.headset){const hm=M(X.headset,{m:1});
+    add(cg('hsband',()=>new THREE.TorusGeometry(.155,.016,6,22,Math.PI).rotateY(Math.PI/2)),hm,-.01,.13,0,head);
+    for(const sd of[-1,1])add(cg('hscup',()=>new THREE.CylinderGeometry(.058,.058,.045,14).rotateX(Math.PI/2)),hm,-.005,.12,sd*.14,head);
+    add(cg('hsring',()=>new THREE.TorusGeometry(.052,.01,6,16)),M(X.mic||'#e5383b',{e:.9}),-.005,.12,.165,head);
+    const mic=add(cg('hsmic',()=>new THREE.BoxGeometry(.14,.012,.012).translate(.07,0,0)),M('#111111'),.0,.1,-.15,head);mic.rotation.y=-.45;mic.rotation.z=-.35;
+    add(cg('hstip',()=>new THREE.SphereGeometry(.018,8,6)),M(X.mic||'#e5383b',{e:1.2}),.115,.055,-.1,head)}
+  if(X.jersey){const jm=M(X.jersey);
+    add(cg('jband',()=>new THREE.CylinderGeometry(.2,.19,.07,16)),jm,0,.3,0,torso).scale.set(.75,1,1.19);
+    add(cg('jcol',()=>new THREE.TorusGeometry(.075,.02,6,16).rotateX(Math.PI/2)),jm,0,.53,0,torso);
+    add(cg('jnum',()=>new THREE.BoxGeometry(.02,.12,.09)),jm,-.152,.36,0,torso)}
   /* arms */
   const sleeve=tt==='tee'?skin:topM,upper=topM;
   const arm=side=>{
@@ -215,7 +302,38 @@ function makeCharacter(s,hq){
   return {g,body,hips,torso,head,legL,legR,armL,armR,gun,glider,cape,gunId:'x',gliderId:''};
 }
 /* pose: t=time, walk=phase, moving, aim (pitch radians, positive = up), mode: 'idle'|'gun'|'melee'|'sky'|'glide' */
+function resetPose(m){
+  m.body.rotation.set(0,0,0);m.body.position.y=0;m.hips.rotation.set(0,0,0);m.torso.rotation.set(0,0,0);m.head.rotation.set(0,0,0);
+  for(const l of[m.legL,m.legR]){l.th.rotation.set(0,0,0);l.kn.rotation.set(0,0,0)}
+  for(const a of[m.armL,m.armR]){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0)}
+}
+/* emote poses. Facts: the character faces +x. Shoulder rot z>0 swings the arm forward/up.
+   Arm hanging down: left arm out = rot x>0, right arm out = rot x<0. */
+function poseEmote(m,id,t){
+  const L=m.armL,R=m.armR,s=Math.sin,ab=Math.abs;
+  switch(id){
+  case 'wave':R.sh.rotation.set(.35,0,2.6);R.el.rotation.set(s(t*9)*.5,0,.25);L.sh.rotation.set(.08,0,.05);L.el.rotation.z=.2;m.head.rotation.set(0,-.15,.12);break;
+  case 'cheer':{const b=ab(s(t*4.5));L.sh.rotation.set(-.35,0,2.7+s(t*9)*.22);R.sh.rotation.set(.35,0,2.7-s(t*9)*.22);L.el.rotation.z=R.el.rotation.z=.3;m.body.position.y=b*.2;m.legL.kn.rotation.z=m.legR.kn.rotation.z=-b*.35;m.head.rotation.z=.35;break}
+  case 'salute':{const k=Math.min(1,t/.35);R.sh.rotation.set(-1.25*k,0,.35*k);R.el.rotation.set(-2.25*k,0,0);L.sh.rotation.set(.05,0,0);L.el.rotation.z=.05;m.head.rotation.z=.06;break}
+  case 'clap':{const c=.18+.3*(.5+.5*s(t*14));L.sh.rotation.set(0,-c,1.25);R.sh.rotation.set(0,c,1.25);L.el.rotation.z=R.el.rotation.z=.55;m.head.rotation.z=.12;break}
+  case 'robot':{const q=Math.floor(t*3)%4;L.sh.rotation.set(0,0,q<2?1.5:.25);R.sh.rotation.set(0,0,q<2?.25:1.5);L.el.rotation.z=R.el.rotation.z=1.57;m.head.rotation.y=[.5,0,-.5,0][q];m.body.position.y=q%2?.04:0;m.legL.th.rotation.z=q===1?.3:0;m.legR.th.rotation.z=q===3?.3:0;break}
+  case 'flex':{const p=s(t*6)*.15;L.sh.rotation.set(1.45,0,.1);L.el.rotation.set(1.55+p,0,0);R.sh.rotation.set(-1.45,0,.1);R.el.rotation.set(-1.55-p,0,0);m.torso.rotation.z=-.08;m.head.rotation.z=.18;m.legL.th.rotation.x=.14;m.legR.th.rotation.x=-.14;break}
+  case 'laugh':m.torso.rotation.z=.22+s(t*20)*.03;m.head.rotation.z=.38+s(t*22)*.06;L.sh.rotation.set(.25,0,.55);R.sh.rotation.set(-.25,0,.55);L.el.rotation.z=R.el.rotation.z=1.35;m.body.position.y=ab(s(t*10))*.03;break;
+  case 'bow':{const e=t<.5?t/.5:t<1.7?1:Math.max(0,1-(t-1.7)/.6);m.torso.rotation.z=-.95*e;m.head.rotation.z=-.25*e;R.sh.rotation.set(0,0,1.1*e);R.el.rotation.z=1.4*e;L.sh.rotation.set(.15,0,-.5*e);break}
+  case 'trophy':{const b=ab(s(t*3.5));L.sh.rotation.set(-.12,0,3.0);R.sh.rotation.set(.12,0,3.0);L.el.rotation.z=R.el.rotation.z=.15;m.body.position.y=b*.12;m.head.rotation.z=.4;break}
+  case 'spin':{const e=Math.min(1,t/.3)*Math.max(0,Math.min(1,(2.4-t)/.4));m.body.rotation.y=t*11*e+t*2;L.sh.rotation.set(1.4*e,0,0);R.sh.rotation.set(-1.4*e,0,0);m.legR.th.rotation.z=.6*e;m.legR.kn.rotation.z=-1.1*e;break}
+  case 'hype':{const b=ab(s(t*4));m.body.position.y=b*.45;m.legL.th.rotation.z=m.legR.th.rotation.z=b*.6;m.legL.kn.rotation.z=m.legR.kn.rotation.z=-b*1.1;L.sh.rotation.set(-.3,0,.4+b*2.4);R.sh.rotation.set(.3,0,.4+b*2.4);m.head.rotation.z=.2;break}
+  case 'shuffle':{const p=t*8,a=s(p);m.legL.th.rotation.z=a*.6;m.legR.th.rotation.z=-a*.6;m.legL.kn.rotation.z=-Math.max(0,a)*.6;m.legR.kn.rotation.z=-Math.max(0,-a)*.6;m.body.position.y=ab(a)*.08;L.sh.rotation.set(.2,0,-a*.7);R.sh.rotation.set(-.2,0,a*.7);L.el.rotation.z=R.el.rotation.z=.9;m.body.rotation.y=s(p*.5)*.3;break}
+  case 'headbang':{const b=ab(s(t*8));m.head.rotation.z=.15-.55*b;m.torso.rotation.z=-.18*b;L.sh.rotation.set(0,-.35,1.25);L.el.rotation.z=.45;R.sh.rotation.set(0,.25,.75+s(t*16)*.35);R.el.rotation.z=1.05;m.legL.th.rotation.x=.18;m.legR.th.rotation.x=-.18;m.legL.kn.rotation.z=m.legR.kn.rotation.z=-b*.25;break}
+  case 'groove':{const p=t*6,up=s(p*.5)>0;m.body.rotation.x=s(p)*.13;m.body.position.y=ab(s(p))*.06;R.sh.rotation.set(.3,0,up?2.85:.35);R.el.rotation.z=up?0:1.4;L.sh.rotation.set(-.3,0,up?.35:2.85);L.el.rotation.z=up?1.4:0;m.head.rotation.y=s(p*.5)*.35;m.legL.kn.rotation.z=-ab(s(p))*.35;m.legR.kn.rotation.z=-ab(s(p+1.5))*.35;break}
+  case 'swim':{m.torso.rotation.z=-.45;m.head.rotation.z=.35;L.sh.rotation.set(0,0,t*7);R.sh.rotation.set(0,0,t*7+Math.PI);m.legL.th.rotation.z=s(t*12)*.3;m.legR.th.rotation.z=-s(t*12)*.3;m.body.position.y=ab(s(t*7))*.05;break}
+  case 'noodle':{L.sh.rotation.set(1.1+s(t*7)*.5,0,s(t*5)*.7);L.el.rotation.set(s(t*9)*1.2,0,.3);R.sh.rotation.set(-1.1-s(t*7+1)*.5,0,s(t*5+2)*.7);R.el.rotation.set(-s(t*9+1)*1.2,0,.3);m.body.rotation.x=s(t*3.5)*.15;m.head.rotation.y=s(t*3)*.45;m.head.rotation.x=s(t*3.5)*.2;m.legL.kn.rotation.z=m.legR.kn.rotation.z=-ab(s(t*7))*.3;break}
+  }
+  if(m.cape)m.cape.rotation.z=-.15-Math.abs(Math.sin(t*4))*.15;
+}
 function poseChar(m,o){
+  resetPose(m);
+  if(o.mode==='emote'){poseEmote(m,o.emote,o.et||0);return}
   const sw=o.moving?Math.sin(o.walk):0,sw2=o.moving?Math.sin(o.walk+Math.PI):0;
   m.legL.th.rotation.z=sw*.65;m.legR.th.rotation.z=sw2*.65;
   m.legL.kn.rotation.z=o.moving?-Math.max(0,Math.sin(o.walk-1.2))*.9:0;m.legR.kn.rotation.z=o.moving?-Math.max(0,Math.sin(o.walk+Math.PI-1.2))*.9:0;
@@ -358,6 +476,7 @@ const SFX={
   edit(){this.play((o,t)=>tn(o,t,.05,{f:1500,v:.15,type:'triangle'}))},
   dash(){this.play((o,t)=>nz(o,t,.25,{type:'bandpass',f:800,f2:3000,v:.6,q:1}))},
   deploy(){this.play((o,t)=>{nz(o,t,.35,{f:1500,f2:300,v:.6});tn(o,t,.2,{f:200,f2:120,v:.3})})},
+  beat(pos,k){this.play((o,t)=>{tn(o,t,.14,{f:130,f2:45,v:.5});if(k%2)nz(o,t,.12,{type:'bandpass',f:1800,v:.25});nz(o,t+.23,.04,{type:'highpass',f:7000,v:.12});tn(o,t,.2,{f:[220,262,196,247][k%4],v:.08,type:'square'})},pos,40)},
   click(){this.play((o,t)=>tn(o,t,.04,{f:1200,v:.12,type:'triangle'}))},
   hover(){this.play((o,t)=>tn(o,t,.03,{f:1800,v:.04,type:'sine'}))},
   buy(){this.play((o,t)=>{[988,1319,1568,1976].forEach((f,i)=>tn(o,t+i*.07,.3,{f,v:.22,type:'triangle'}))})},
