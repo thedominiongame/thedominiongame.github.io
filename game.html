@@ -239,6 +239,16 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #grade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(10,6,0,.28) 100%)}
 #game.hq #cv{filter:saturate(1.13) contrast(1.05) brightness(1.02)}
 .vrays{opacity:.55}
+/* party + mode picker */
+.modesel{display:flex;gap:6px;margin:0 0 12px}.modesel button{flex:1}
+.party .pbox{margin-top:18px;padding:16px;border:1px solid #ffffff1f;border-radius:10px;background:#0006}.party .pbox h3{margin:0 0 10px;font-size:15px}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#pCode{font:700 26px "Chakra Petch",sans-serif;letter-spacing:.3em;text-transform:uppercase;width:170px;padding:8px 12px;border-radius:8px;border:1px solid #ffffff33;background:#000a;color:#fff;text-align:center}
+.pcode{font:700 64px/1 "Chakra Petch",sans-serif;letter-spacing:.25em;color:#ffd23f;text-shadow:0 0 24px #f2a53166;margin:6px 0 8px}
+.plist{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0007;border-radius:8px;border-left:3px solid #e5383b}
+.plist img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#222}.plist b{flex:1}
+.ptag{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:4px;background:#ffffff22}.ptag.host{background:#ffd23f;color:#111}
 #game.vic .hud>*{display:none!important}
 #vicO{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;text-align:center}
 #vicO::after{content:"";position:absolute;inset:0;background:#fff;animation:vflash .9s ease-out both}
@@ -341,13 +351,15 @@ window.FIREBASE_CONFIG = {
   projectId: "dominion-games",
   storageBucket: "dominion-games.firebasestorage.app",
   messagingSenderId: "363554250594",
-  appId: "1:363554250594:web:3375b10bb3023e456c163b"
+  appId: "1:363554250594:web:3375b10bb3023e456c163b",
+  databaseURL: "https://dominion-games-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 </script>
 <script src="dr-art.js?v=10"></script>
-<script src="dr-world.js?v=11"></script>
-<script src="dr-match.js?v=12"></script>
-<script src="dr-lobby.js?v=6"></script>
+<script src="dr-world.js?v=13"></script>
+<script src="dr-match.js?v=13"></script>
+<script src="dr-net.js?v=13"></script>
+<script src="dr-lobby.js?v=13"></script>
 <script>boot();</script>
 </body>
 </html>

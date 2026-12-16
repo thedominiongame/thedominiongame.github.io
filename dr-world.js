@@ -301,14 +301,14 @@ function placeBuild(e,kind){
   let mat=e.mat;if(e.mats[mat]<10){mat=['wood','brick','metal'].find(m=>e.mats[m]>=10);if(!mat)return 'nomats'}
   e.mats[mat]-=10;
   const p=addPiece({kind,k:t.k,L:t.L,cx:t.cx,cy:t.cy,dir:t.dir||0,mat,hp:MATHP[mat]*.1,max:MATHP[mat],owner:e.id,grow:.12,growR:{wood:1.1,brick:1.8,metal:2.6}[mat]});
-  if(p){G.growing.add(p);SFX.build(mat,{x:(t.cx+.5)*BT,y:(t.cy+.5)*BT,h:t.L*LH})}
+  if(p){G.growing.add(p);SFX.build(mat,{x:(t.cx+.5)*BT,y:(t.cy+.5)*BT,h:t.L*LH});if(typeof netPieceAdd==='function')netPieceAdd(p)}
   return !!p;
 }
 function growPieces(dt){
   for(const p of G.growing){if(p.dead||p.grow>=1){G.growing.delete(p);continue}p.grow=Math.min(1,p.grow+dt/p.growR*.9);p.hp=Math.min(p.max,p.hp+p.max*.9*dt/p.growR);G.dirty.add(p)}
 }
 function hitPiece(p,d,src){
-  if(!p||p.dead)return;p.hp-=d;
+  if(!p||p.dead)return;p.hp-=d;if(typeof netPieceHp==='function')netPieceHp(p);
   if(p.hp<=0){SFX.breakP(p.mat,pieceCenter(p));delPiece(p);if(G.fxBreak)G.fxBreak(p)}
 }
 function pieceCenter(p){

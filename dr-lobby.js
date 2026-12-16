@@ -1,7 +1,7 @@
 /* Dominion Royale: account, 3D lobby, shop, locker, battle pass, settings. */
 'use strict';
 const OFFLINE=new URLSearchParams(location.search).has('offline');
-let ref=null,P=null,onlineMode=false,rebinding=null,tab='play';
+let ref=null,P=null,onlineMode=false,rebinding=null,tab='play',soloMode='br';
 const DEF_PROFILE=()=>({name:'Player',coins:0,owned:['recruit'],skin:'recruit',gliders:['standard'],glider:'standard',stats:{matches:0,wins:0,kills:0},settings:{},bp:{xp:0,prem:false,cf:[],cp:[]}});
 function normalize(d){
   d=d||{};const p=Object.assign(DEF_PROFILE(),d);
@@ -40,7 +40,7 @@ async function boot(){
       if(!first)return;first=false;
       ref=firebase.firestore().collection('players').doc(u.uid);
       let data=null;try{const snap=await ref.get();data=snap.exists?snap.data():{name:u.displayName||'Player'}}catch(e){data=localGet()||{name:u.displayName||'Player'};toast("Couldn't reach your account. Progress may not save.")}
-      P=normalize(data);onlineMode=true;showLobby();
+      P=normalize(data);onlineMode=true;showLobby();netInit(u).then(()=>{if(tab==='party'&&$('#lobby')&&!$('#lobby').hidden)renderTab()});
     });
   }catch(e){P=normalize(localGet());showLobby();toast('Playing offline: progress saves in this browser only.')}
 }
@@ -206,7 +206,7 @@ function renderTab(){
   const scr=$('#scr'),st=P.stats,t=tierOf(P.bp.xp||0),into=(P.bp.xp||0)%XP_TIER;
   $('#lobby').dataset.tab=tab;
   if(tab==='play'){
-    const sk=SK[P.skin];
+    const sk=SK[P.skin],inP=!!(MP.code&&MP.party),ph=partyHost(),mode=inP?(MP.party.mode||'br'):soloMode,n=inP?Object.keys(MP.party.members||{}).length:1;
     scr.innerHTML=`<div class="playlay">
 <div class="pcol">
   <div class="glass pcard"><p class="eyebrow">Season 1 · Crimson Dawn</p><h2>${esc(P.name)}</h2>
@@ -216,12 +216,15 @@ function renderTab(){
 </div>
 <div class="skinlabel"><span>${rtag(sk.rar)}</span><h2>${esc(sk.name)}</h2><p>Drag to spin</p></div>
 <div class="modecol">
-  <div class="glass mode"><div class="modeart"></div><p class="eyebrow">Solo · Battle royale</p><h2>You vs 50 bots</h2>
-  <p class="muted">Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.</p>
-  <button class="btn huge" id="ready">Ready up</button>
+  <div class="glass mode"><div class="modeart"></div>
+  <div class="seg modesel">${[['br','Battle royale'],['duel','1v1']].map(([v,l])=>`<button data-mode="${v}" aria-pressed="${mode===v}"${inP&&!ph?' disabled':''}>${l}</button>`).join('')}</div>
+  <p class="eyebrow">${inP?'Party · '+n+' player'+(n>1?'s':''):'Solo'} · ${mode==='duel'?'1v1':'Battle royale'}</p><h2>${mode==='duel'?(inP&&n>1?'1v1 your friend':'1v1 vs a bot'):(inP&&n>1?'Your party vs '+(51-n)+' bots':'You vs 50 bots')}</h2>
+  <p class="muted">${mode==='duel'?'Same loadout for both: pump shotgun, rifle, SMG, shields and lots of mats. No drop ship, small storm. Win for 50 coins.':'Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.'}</p>
+  <button class="btn huge" id="ready"${inP&&!ph?' disabled':''}>${inP&&!ph?'Waiting for the host':'Ready up'}</button>
   <p class="tiny">${onlineMode?'Signed in · progress saves to your account':'Offline · progress saves in this browser'} · Best with a mouse and keyboard</p></div>
 </div></div>`;
-    $('#ready').addEventListener('click',readyUp);
+    $('#ready').addEventListener('click',()=>{if(inP){if(ph)partyStart()}else readyUp()});
+    $$('[data-mode]').forEach(b=>b.onclick=()=>{SFX.click();if(inP)partyMode(b.dataset.mode);else{soloMode=b.dataset.mode;renderTab()}});
   }else if(tab==='locker'){
     scr.innerHTML=`<div class="lockerlay"><div class="spacer"></div><div class="glass lpanel">
 <div class="sechead"><div><h2>Locker</h2><p class="muted">Pick what you drop in with</p></div></div>
@@ -255,7 +258,28 @@ ${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="b
     const bb=$('#buyPass');if(bb)bb.onclick=()=>{SFX.click();buyPass()};
     const sc=$('.bpscroll');sc.scrollLeft=Math.max(0,(t-3)*132);
   }else if(tab==='party'){
-    scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp"><h2>Party up</h2><p class="muted">Multiplayer is the next big update. You'll be able to add friends by player name, invite them to your party, chat, and drop into the same match. For now, every match is you against 50 bots.</p></div></div>`;
+    if(!onlineMode||!netReady()){
+      scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp"><h2>Party up</h2><p class="muted">${onlineMode?'Connecting to the party server...':'Sign in to your Dominion Games account to play with friends. Offline mode is solo only.'}</p></div></div>`;
+    }else if(!MP.code||!MP.party){
+      scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp party"><h2>Party up</h2>
+<p class="muted">Make a party and send your friends the code, or type a friend's code to join them. Up to 8 players. Bots fill the rest of the match, or pick 1v1 to fight each other.</p>
+<div class="pbox"><h3>Host</h3><button class="btn" id="pCreate">Create party</button></div>
+<div class="pbox"><h3>Join a friend</h3><div class="prow"><input id="pCode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="btn dim" id="pJoin">Join</button></div></div></div></div>`;
+      $('#pCreate').onclick=()=>{SFX.click();partyCreate()};
+      const go=()=>{SFX.click();partyJoin($('#pCode').value)};$('#pJoin').onclick=go;$('#pCode').onkeydown=e=>{if(e.key==='Enter')go()};
+    }else{
+      const v=MP.party,mem=Object.entries(v.members||{}).sort((a,b)=>a[0]<b[0]?-1:1),host=partyHost(),mode=v.mode||'br';
+      scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp party">
+<p class="eyebrow">Party code</p><div class="pcode">${esc(MP.code)}</div><p class="muted">Tell your friends this code. They open Party, type it in and press Join.</p>
+<h3 class="sub">Players <span class="muted">${mem.length}/8</span></h3>
+<ul class="plist">${mem.map(([k,m])=>`<li><img alt="" src="${thumb('s',SK[m.s]?m.s:'recruit')}"><b>${esc(m.n||'Player')}</b>${k===v.hk?'<span class="ptag host">Host</span>':''}${k===MP.key?'<span class="ptag">You</span>':''}</li>`).join('')}</ul>
+<h3 class="sub">Mode</h3><div class="seg modesel">${[['br','Battle royale'],['duel','1v1']].map(([m,l])=>`<button data-pmode="${m}" aria-pressed="${mode===m}"${host?'':' disabled'}>${l}</button>`).join('')}</div>
+<p class="hint">${mode==='duel'?(mem.length>1?'You two fight each other with the same loadout.':'On your own, 1v1 puts you against a bot.'):'Everyone drops in together. Bots fill the rest of the 51 spots.'}</p>
+<div class="prow">${host?'<button class="btn" id="pStart">Start match</button>':v.state==='match'?'<p class="muted">Your party is in a match. You\'ll be in the next one.</p>':'<p class="muted">Waiting for the host to start the match.</p>'}<button class="btn dim" id="pLeave">Leave party</button></div></div></div>`;
+      $('#pLeave').onclick=()=>{SFX.click();partyLeave()};
+      const st=$('#pStart');if(st)st.onclick=()=>{SFX.click();partyStart()};
+      $$('[data-pmode]').forEach(b=>b.onclick=()=>{SFX.click();partyMode(b.dataset.pmode)});
+    }
   }else{
     const s=S();
     const seg=(key,opts)=>`<div class="seg" data-opt="${key}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(s[key])===String(v)}">${l}</button>`).join('')}</div>`;
