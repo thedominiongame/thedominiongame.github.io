@@ -294,7 +294,8 @@ function skyTick(e,dt,mx,my){
 function meTick(dt){
   const e=G.me;if(!e.emote)e.a=G.yaw;e.pitch=G.pitch;
   if(!e.alive)return;
-  const f=(act('up')?1:0)-(act('down')?1:0),s=(act('right')?1:0)-(act('left')?1:0);
+  let f=(act('up')?1:0)-(act('down')?1:0),s=(act('right')?1:0)-(act('left')?1:0);
+  if(TOUCH.jx||TOUCH.jy){f=-TOUCH.jy;s=TOUCH.jx}
   const mx=Math.cos(e.a)*f-Math.sin(e.a)*s,my=Math.sin(e.a)*f+Math.cos(e.a)*s;
   if(e.inBus){if((tap('jump')||mlTap)&&G.bus.d>25)jumpOut(e);return}
   if(e.sky){if(tap('jump')&&!e.glide){e.glide=true;SFX.deploy()}skyTick(e,dt,mx,my);return}
@@ -488,6 +489,7 @@ function update(dt){
 }
 
 /* ================= input ================= */
+const TOUCH={on:IS_TOUCH,jx:0,jy:0};
 const keys=new Set(),taps=new Set();let ml=false,mr=false,mlTap=false,locked=false,noLock=false,lockFails=0,dragging=false;
 const act=a=>keys.has(S().binds[a]),tap=a=>taps.has(S().binds[a]);
 const inMatch=()=>G&&!$('#game').hidden;
@@ -1039,7 +1041,8 @@ function hud(dt){
   else if(me.reloadT>0&&it&&it.k==='w'){ub.hidden=false;$('#useTxt').textContent='Reloading';$('#useI').style.width=(100*(1-me.reloadT/(W[it.id].rel*RRL[it.rar])))+'%'}
   else ub.hidden=true;
   const c=$('#center'),B=S().binds;
-  if(me.inBus&&me.alive)c.innerHTML=`<b>Press ${keyName(B.jump)} or click to jump</b><small>${G.bus.d<25?'Get ready...':'Open the map with '+keyName(B.map)+' to pick where to land'}</small>`;
+  if(me.inBus&&me.alive&&TOUCH.on)c.innerHTML=`<b>Tap Jump to drop</b><small>${G.bus.d<25?'Get ready...':'Tap Map to pick where to land'}</small>`;
+  else if(me.inBus&&me.alive)c.innerHTML=`<b>Press ${keyName(B.jump)} or click to jump</b><small>${G.bus.d<25?'Get ready...':'Open the map with '+keyName(B.map)+' to pick where to land'}</small>`;
   else if(me.sky)c.innerHTML=me.glide?'<small>Gliding · steer with '+keyName(B.up)+keyName(B.left)+keyName(B.down)+keyName(B.right)+'</small>':`<small>Skydiving · glider opens near the ground, or press ${keyName(B.jump)}</small>`;
   else if(G.edit)c.innerHTML=`<small>${G.edit.p.kind==='ramp'?'Click to turn the ramp':S().edit==='simple'?'Click a square to cut it out (bottom squares make a door)':'Click squares to pick them, then '+keyName(B.edit)+' to confirm'} · ${keyName(B.reload)} reset · ${keyName(B.edit)} done</small>`;
   else if(G.center.t>0){G.center.t-=dt;c.innerHTML=`<b>${esc(G.center.txt)}</b>`}

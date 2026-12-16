@@ -174,6 +174,7 @@ const BP_PREM={1:{s:'dawn'},3:{c:50},5:{g:'lantern'},6:{s:'signal'},7:{c:50},9:{
 
 const ACTIONS=[['up','Move forward'],['down','Move back'],['left','Move left'],['right','Move right'],['sprint','Sprint'],['jump','Jump / drop'],['reload','Reload / reset edit'],['use','Open / pick up'],['pickaxe','Pickaxe'],['wall','Build wall'],['floor','Build floor'],['ramp','Build ramp'],['cone','Build cone'],['mat','Change material'],['edit','Edit'],['emote','Emote wheel (hold)'],['map','Map'],['s1','Slot 1'],['s2','Slot 2'],['s3','Slot 3'],['s4','Slot 4'],['s5','Slot 5']];
 const DEF_BINDS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sprint:'ShiftLeft',jump:'Space',reload:'KeyR',use:'KeyE',pickaxe:'KeyF',wall:'KeyQ',floor:'KeyC',ramp:'KeyV',cone:'KeyZ',mat:'KeyX',edit:'KeyG',emote:'KeyB',map:'KeyM',s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4',s5:'Digit5'};
+const IS_TOUCH=new URLSearchParams(location.search).has('touch')||(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches&&'ontouchstart' in window);
 const DEF_SET={edit:'simple',autoSprint:false,dmgNums:true,bots:'mixed',sens:1,invertY:false,fov:80,vMaster:.8,vMusic:.5,vSfx:.85,quality:'high',binds:DEF_BINDS};
 const keyName=c=>!c?'-':c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):c.replace('Left','').replace('Right',' R').replace('Arrow','')||c;
 

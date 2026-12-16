@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0d">
 <title>Dominion Royale</title>
 <meta name="claude:search" content="Dominion Royale is an original 3D battle royale for the Dominion Games launcher. A 3D lobby with detailed characters, item shop, locker, gliders and a 20-tier battle pass. Matches drop you and 50 bots from a drop ship onto an island with towns, a keep and a vault; loot weapons and heals, build walls, floors, ramps and cones, edit them, and outlast the storm. Synthesized sound and lobby music.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -265,6 +267,53 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 @keyframes vup{from{opacity:0;transform:translateY(24px)}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}{grid-template-columns:minmax(0,1fr);align-content:end}.pcol{display:none}.skinlabel{display:none}.lockerlay{grid-template-columns:minmax(0,1fr)}.lockerlay .spacer{height:45vh}.top .brand .wm{display:none}.tierchip{display:none}}
 @media (max-width:700px){.vit{width:46vw}.mm{width:140px}#mini{width:140px;height:140px}.slot{width:50px;height:50px}#builds{display:none}}
+/* ===== touch controls ===== */
+body.touch,body.touch #game{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#touch{position:absolute;inset:0;z-index:3;font-family:"Chakra Petch",sans-serif}
+#touch.off{pointer-events:none}#touch.off>*:not(.trot){opacity:0}
+.tlook{position:absolute;inset:0}
+.tstick{position:absolute;left:0;bottom:0;width:42%;height:62%}
+.tbase{position:absolute;left:100px;top:calc(100% - 100px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,#ffffff14 0 55%,#ffffff22 56% 58%,transparent 59%);border:2px solid #ffffff38;opacity:.55;transition:opacity .15s}
+.tbase.on{opacity:1}
+.tknob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#ffffffc0;box-shadow:0 2px 10px #0008}
+.tb{position:absolute;display:grid;place-items:center;border-radius:50%;border:2px solid #ffffff50;background:#00000066;color:#fff;font:700 14px "Chakra Petch",sans-serif;padding:0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:transform .06s,background .1s}
+.tb svg{width:52%;height:52%}
+.tb.down{transform:scale(.9);background:#ffffff40}
+.tb.lit{background:#3d8bffaa;border-color:#9cc6ff}
+.tfire{right:118px;bottom:64px;width:88px;height:88px;border-color:#ff8a8c;background:#e5383b66}
+.tfire.down{background:#e5383bcc}
+.tfire2{left:26px;bottom:calc(62% + 4px);width:58px;height:58px;border-color:#ff8a8c;background:#e5383b55}
+.taim{right:22px;bottom:112px;width:60px;height:60px}
+.tjump{right:22px;bottom:30px;width:70px;height:70px}
+.trel{right:222px;bottom:26px;width:50px;height:50px}
+.tbld{bottom:178px;width:48px;height:48px;border-radius:10px}
+.tbld svg{width:70%;height:70%}
+.tbld[data-key=wall]{right:184px}.tbld[data-key=floor]{right:130px}.tbld[data-key=ramp]{right:76px}.tbld[data-key=cone]{right:22px}
+.tedit{right:238px;bottom:178px;width:52px;height:48px;border-radius:10px;font-size:13px}
+.ttop{position:absolute;top:8px;right:122px;display:flex;gap:6px}
+.tsm{position:relative;width:42px;height:42px;border-radius:10px}
+.trot{display:none}
+#touch[data-st=bus] :is(.tfire,.tfire2,.taim,.trel,.tbld,.tedit),#touch[data-st=sky] :is(.tfire,.tfire2,.taim,.trel,.tbld,.tedit){display:none}
+#touch[data-st=build] .tfire{background:#3d8bff66;border-color:#9cc6ff}
+body.touch #clickplay{display:none!important}
+body.touch .mm{width:100px;right:8px;top:8px}body.touch #mini{width:100px;height:100px}
+body.touch .info div{padding:2px 6px;font-size:11px}body.touch .info b{font-size:13px}body.touch #stormT{font-size:10px!important}
+body.touch #feed{left:8px;top:8px;max-width:34vw}body.touch #feed div{font-size:11px;padding:3px 7px}
+body.touch #compass{top:6px;font-size:12px;padding:2px 10px}
+body.touch .vit{left:50%;translate:-50% 0;bottom:auto;top:30px;width:min(260px,34vw);gap:3px}
+body.touch .bar{height:16px}body.touch .bar span{font-size:12px}body.touch #shB{height:11px}body.touch #shB span{font-size:10px}
+body.touch .rightbot{left:50%;right:auto;translate:-50% 0;bottom:auto;top:66px;z-index:4;pointer-events:auto}
+body.touch #builds{display:none}
+body.touch #mats div{padding:2px 7px;font-size:12px}body.touch #mats small{display:none}
+body.touch #bar{bottom:6px;z-index:4;pointer-events:auto}body.touch .slot{width:46px;height:46px}body.touch .slot svg{width:34px;height:22px}body.touch .slot.on{transform:translateY(-5px)}
+body.touch #ammo{bottom:58px;font-size:14px}
+body.touch #prompt{z-index:4;pointer-events:auto;top:56%;font-size:14px;padding:12px 16px;border:2px solid #ffffff55;border-radius:10px}
+body.touch #prompt kbd{display:none}
+body.touch #prompt::before{content:"TAP";font-size:11px;background:#fff;color:#000;padding:2px 6px;border-radius:4px}
+body.touch #center{top:24%;font-size:18px}
+body.touch .ewc{transform:scale(.8)}
+@media (orientation:portrait){body.touch .trot{display:grid;position:absolute;inset:0;z-index:9;place-items:center;background:#08080af2;text-align:center;color:#fff}
+body.touch .trot div{display:grid;justify-items:center;gap:8px;padding:24px}body.touch .trot b{font-size:24px}body.touch .trot span{color:#aaa;font-family:Inter,sans-serif}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -355,11 +404,12 @@ window.FIREBASE_CONFIG = {
   databaseURL: "https://dominion-games-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 </script>
-<script src="dr-art.js?v=10"></script>
+<script src="dr-art.js?v=11"></script>
 <script src="dr-world.js?v=13"></script>
-<script src="dr-match.js?v=13"></script>
+<script src="dr-match.js?v=14"></script>
 <script src="dr-net.js?v=14"></script>
-<script src="dr-lobby.js?v=14"></script>
+<script src="dr-lobby.js?v=15"></script>
+<script src="dr-touch.js?v=1"></script>
 <script>boot();</script>
 </body>
 </html>

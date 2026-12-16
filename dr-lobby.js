@@ -2,6 +2,7 @@
 'use strict';
 const OFFLINE=new URLSearchParams(location.search).has('offline');
 let ref=null,P=null,onlineMode=false,rebinding=null,tab='play',soloMode='br';
+{const q=new URLSearchParams(location.search);if(q.get('mode')==='duel')soloMode='duel';if(['play','pass','locker','shop','party','settings'].includes(q.get('tab')))tab=q.get('tab');}
 const DEF_PROFILE=()=>({name:'Player',coins:0,owned:['recruit'],skin:'recruit',gliders:['standard'],glider:'standard',stats:{matches:0,wins:0,kills:0},settings:{},bp:{xp:0,prem:false,cf:[],cp:[]}});
 function normalize(d){
   d=d||{};const p=Object.assign(DEF_PROFILE(),d);
@@ -14,6 +15,7 @@ function normalize(d){
   p.bp=Object.assign({xp:0,prem:false,cf:[],cp:[]},d.bp||{});
   p.settings=Object.assign({},DEF_SET,d.settings||{});p.settings.binds=Object.assign({},DEF_BINDS,(d.settings&&d.settings.binds)||{});
   if(p.settings.binds.fort){delete p.settings.binds.fort}
+  if(IS_TOUCH&&!(d.settings&&d.settings.quality))p.settings.quality='low';
   return p;
 }
 const S=()=>P.settings;
