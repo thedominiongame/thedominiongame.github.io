@@ -283,7 +283,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
       <div class="sechead reveal"><div><p class="eyebrow">Why Dominion</p><h2>Built for playing with mates</h2></div></div>
       <div class="why reveal">
         <div><svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 3 32 9v10c0 8-6 13-14 15C10 32 4 27 4 19V9z" fill="#e5383b"/></svg><h3>One account</h3><p>Your coins, skins, emotes and battle pass save to your account.</p></div>
-        <div><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="12" cy="12" r="6" fill="#ffd23f"/><circle cx="25" cy="14" r="5" fill="#e5383b"/><path d="M2 32c0-7 4-12 10-12s10 5 10 12zM17 32c1-6 4-10 8-10s9 4 9 10z" fill="#c9ccd3"/></svg><h3>Party codes</h3><p>Make a party, send the 4-letter code, and drop in together.</p></div>
+        <div><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="12" cy="12" r="6" fill="#ffd23f"/><circle cx="25" cy="14" r="5" fill="#e5383b"/><path d="M2 32c0-7 4-12 10-12s10 5 10 12zM17 32c1-6 4-10 8-10s9 4 9 10z" fill="#c9ccd3"/></svg><h3>Open lobbies</h3><p>Host a lobby or join anyone online. No codes, just press Join.</p></div>
         <div><svg width="36" height="36" viewBox="0 0 36 36"><rect x="4" y="8" width="12" height="22" fill="#c9a06a"/><path d="M18 30 32 8v22z" fill="#a4161a"/></svg><h3>Build and edit</h3><p>Walls, floors, ramps and cones. Edit windows and doors mid-fight.</p></div>
         <div><svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 2l4 10h10l-8 7 3 11-9-6-9 6 3-11-8-7h10z" fill="#ffd23f"/></svg><h3>Unlock stuff</h3><p>42 skins, 16 emotes, 11 gliders and a 20-tier battle pass.</p></div>
       </div>
@@ -370,7 +370,7 @@ ${guy(150,290,2.4,'#3d8bff','#e0b088',1)}<g transform="translate(500 290) scale(
 party:()=>`<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1030"/><stop offset="1" stop-color="#4a1a3a"/></linearGradient></defs>
 <rect width="640" height="360" fill="url(#p1)"/><ellipse cx="320" cy="300" rx="260" ry="40" fill="#e5383b" opacity=".35"/><ellipse cx="320" cy="300" rx="200" ry="28" fill="none" stroke="#ffd23f" stroke-width="3"/>
 ${guy(200,300,2,'#5fe07a','#e0b088',0)}${guy(280,300,2.3,'#ffd23f','#c88a5a',1)}${guy(370,300,2.3,'#3d8bff','#d9a77a',1)}${guy(450,300,2,'#ff6bd6','#e0b088',0)}
-<g font-family="Chakra Petch,sans-serif" font-weight="700" text-anchor="middle"><rect x="250" y="40" width="140" height="56" fill="#000a" stroke="#ffd23f"/><text x="320" y="80" font-size="34" fill="#ffd23f" letter-spacing="6">K7Q2</text></g></svg>`,
+<g font-family="Chakra Petch,sans-serif" font-weight="700" text-anchor="middle"><rect x="250" y="40" width="140" height="56" fill="#000a" stroke="#ffd23f"/><text x="320" y="80" font-size="34" fill="#ffd23f" letter-spacing="6">JOIN</text></g></svg>`,
 soon:(c)=>`<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="360" fill="${c}"/><path d="M0 260 140 200 260 240 400 180 520 220 640 190V360H0z" fill="#00000055"/><text x="320" y="200" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="120" fill="#ffffff18">?</text></svg>`
 };
 const featCard=(signedIn)=>`<div class="feat"><div class="art">${ART.royale()}</div><div class="info">
@@ -378,12 +378,12 @@ const featCard=(signedIn)=>`<div class="feat"><div class="art">${ART.royale()}</
 <h3>Dominion Royale</h3>
 <p>Ride the drop ship with up to 50 others, land anywhere on a huge island, loot chests, build forts and be the last one standing.</p>
 <div class="stats"><div><b>51</b><span>per match</span></div><div><b>42</b><span>skins</span></div><div><b>3</b><span>modes</span></div></div>
-<div class="ctas">${signedIn?'<a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?tab=party">Party up</a>':'<button class="btn gold" type="button" data-auth="up">Sign up to play</button>'}</div></div></div>`;
+<div class="ctas">${signedIn?'<a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?tab=party">Play online</a>':'<button class="btn gold" type="button" data-auth="up">Sign up to play</button>'}</div></div></div>`;
 const modeCards=(signedIn)=>{
   const m=(c,art,title,desc,href,tag)=>`<a class="mode" style="--c:${c}" ${signedIn?`href="${href}"`:'href="#top" data-auth="up"'}><div class="pic">${art}<span class="play">${signedIn?'Play':'Sign up'} ›</span></div><div class="meta"><div class="badges">${tag}</div><h3>${title}</h3><p>${desc}</p></div></a>`;
   return m('#e5383b',ART.royale(),'Battle royale','You and up to 50 bots or friends. Last one standing wins.','game.html','<span class="badge">Solo or party</span>')
     +m('#3d8bff',ART.duel(),'1v1','Same loadout, small storm, no hiding. Fight a bot or a friend.','game.html?mode=duel','<span class="badge new">New</span>')
-    +m('#ffd23f',ART.party(),'Party','Make a party code, send it to your mates and drop in together.','game.html?tab=party','<span class="badge new">New</span>')
+    +m('#ffd23f',ART.party(),'Online','Join anyone\'s lobby or host your own. No codes needed.','game.html?tab=party','<span class="badge new">New</span>')
     +`<div class="mode soon"><div class="pic">${ART.soon('#15151b')}</div><div class="meta"><div class="badges"><span class="badge">Coming soon</span></div><h3>Next game</h3><p>More Dominion games are on the way.</p></div></div>`;
 };
 
@@ -487,7 +487,7 @@ home:()=>`<section class="feature pad"><div class="bgfx" data-bg></div><div clas
 <p class="eyebrow">Welcome back, ${esc(me.name)}</p>
 <h1>Dominion<br>Royale</h1>
 <p>Battle royale, 1v1s and parties with friends. Your coins and skins are waiting in the lobby.</p>
-<div class="ctas"><a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?mode=duel">Quick 1v1</a><a class="btn dim" href="game.html?tab=party">Party up</a></div>
+<div class="ctas"><a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?mode=duel">Quick 1v1</a><a class="btn dim" href="game.html?tab=party">Play online</a></div>
 <div class="road">
 <div class="now"><b>Done</b><span>3D map, loot and bots</span></div>
 <div class="now"><b>Done</b><span>Building and editing</span></div>
@@ -496,9 +496,9 @@ home:()=>`<section class="feature pad"><div class="bgfx" data-bg></div><div clas
 </div></div></section>
 <section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div></div></section>`,
 library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Everything on your Dominion account.</p></div></div>${featCard(true)}<div class="modes" style="margin-top:16px">${modeCards(true)}</div></div></section>`,
-friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Parties use a code, so there's nothing to set up.</p></div></div>
+friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Open lobbies: anyone can join, no codes.</p></div></div>
 <div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="22" r="10" fill="#2a2a31"/><path d="M6 54c0-11 8-18 18-18s18 7 18 18z" fill="#2a2a31"/><circle cx="44" cy="24" r="8" fill="#a4161a"/><path d="M30 54c1-9 7-15 14-15s14 6 14 15z" fill="#e5383b"/></svg>
-<div><h3>How to party up</h3><p>1. Open Dominion Royale and go to the Party tab. 2. Press Create party and send your friends the 4-letter code. 3. They type it in and press Join. 4. The host picks Battle royale or 1v1 and starts the match.</p><div class="ctas" style="margin-top:16px"><a class="btn" href="game.html?tab=party">Open Party</a></div></div></div></div></section>`,
+<div><h3>How to play online</h3><p>1. Open Dominion Royale and go to the Online tab. 2. Press Quick join, or pick a lobby from the list and press Join. No codes. 3. Want your mates in? Press Host a lobby and they press Join on it. 4. The host picks Battle royale or 1v1 and starts the match.</p><div class="ctas" style="margin-top:16px"><a class="btn" href="game.html?tab=party">Play online</a></div></div></div></div></section>`,
 account:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Account</p><h2>Your account</h2></div></div>
 <div class="set">
 <div class="card"><h3 style="margin-bottom:16px">Profile</h3>

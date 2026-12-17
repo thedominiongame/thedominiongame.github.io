@@ -250,6 +250,7 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .plist{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
 .plist li{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0007;border-radius:8px;border-left:3px solid #e5383b}
 .plist img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#222}.plist b{flex:1}
+.lmeta{flex:1;display:grid;gap:2px}.lmeta small{color:var(--muted);font-size:13px}.plist.lobbies li{border-left-color:#5fe07a}
 .ptag{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:4px;background:#ffffff22}.ptag.host{background:#ffd23f;color:#111}
 #game.vic .hud>*{display:none!important}
 #vicO{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;text-align:center}
@@ -344,7 +345,7 @@ body.touch .trot div{display:grid;justify-items:center;gap:8px;padding:24px}body
       <button data-tab="pass">Battle pass</button>
       <button data-tab="locker">Locker</button>
       <button data-tab="shop">Shop</button>
-      <button data-tab="party">Party</button>
+      <button data-tab="party">Online</button>
       <button data-tab="settings">Settings</button>
     </nav>
     <div class="tierchip" title="Battle pass tier"><span>Tier</span><b id="tierN">1</b></div>
@@ -414,8 +415,8 @@ window.FIREBASE_CONFIG = {
 <script src="dr-art.js?v=11"></script>
 <script src="dr-world.js?v=13"></script>
 <script src="dr-match.js?v=15"></script>
-<script src="dr-net.js?v=14"></script>
-<script src="dr-lobby.js?v=15"></script>
+<script src="dr-net.js?v=15"></script>
+<script src="dr-lobby.js?v=16"></script>
 <script src="dr-touch.js?v=2"></script>
 <script>boot();</script>
 </body>

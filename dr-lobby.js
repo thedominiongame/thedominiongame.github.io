@@ -207,6 +207,7 @@ function renderTab(){
   setCamFor(tab);
   const scr=$('#scr'),st=P.stats,t=tierOf(P.bp.xp||0),into=(P.bp.xp||0)%XP_TIER;
   $('#lobby').dataset.tab=tab;
+  if(tab!=='party'&&typeof lobbyWatch==='function')lobbyWatch(false);
   if(tab==='play'){
     const sk=SK[P.skin],inP=!!(MP.code&&MP.party),ph=partyHost(),mode=inP?(MP.party.mode||'br'):soloMode,n=inP?Object.keys(MP.party.members||{}).length:1;
     scr.innerHTML=`<div class="playlay">
@@ -223,6 +224,7 @@ function renderTab(){
   <p class="eyebrow">${inP?'Party · '+n+' player'+(n>1?'s':''):'Solo'} · ${mode==='duel'?'1v1':'Battle royale'}</p><h2>${mode==='duel'?(inP&&n>1?'1v1 your friend':'1v1 vs a bot'):(inP&&n>1?'Your party vs '+(51-n)+' bots':'You vs 50 bots')}</h2>
   <p class="muted">${mode==='duel'?'Same loadout for both: pump shotgun, rifle, SMG, shields and lots of mats. No drop ship, small storm. Win for 50 coins.':'Drop in, loot chests, build and be the last one standing. Up to 100 coins and 700 battle pass XP a match.'}</p>
   <button class="btn huge" id="ready"${inP&&!ph?' disabled':''}>${inP&&!ph?'Waiting for the host':'Ready up'}</button>
+  ${inP?'':`<button class="btn dim sm" data-go="party" style="width:100%;margin-top:8px">Play online with others</button>`}
   <p class="tiny">${onlineMode?'Signed in · progress saves to your account':'Offline · progress saves in this browser'} · Best with a mouse and keyboard</p></div>
 </div></div>`;
     $('#ready').addEventListener('click',()=>{if(inP){if(ph)partyStart()}else readyUp()});
@@ -263,21 +265,27 @@ ${P.bp.prem?'<span class="owned big">Battle pass owned</span>':`<button class="b
     if(!onlineMode||!netReady()){
       scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp"><h2>Party up</h2><p class="muted">${onlineMode?'Connecting to the party server...':'Sign in to your Dominion Games account to play with friends. Offline mode is solo only.'}</p></div></div>`;
     }else if(!MP.code||!MP.party){
-      scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp party"><h2>Party up</h2>
-<p class="muted">Make a party and send your friends the code, or type a friend's code to join them. Up to 8 players. Bots fill the rest of the match, or pick 1v1 to fight each other.</p>
-<div class="pbox"><h3>Host</h3><button class="btn" id="pCreate">Create party</button></div>
-<div class="pbox"><h3>Join a friend</h3><div class="prow"><input id="pCode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="btn dim" id="pJoin">Join</button></div></div></div></div>`;
+      lobbyWatch(true);
+      const L=MP.list;
+      scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp party"><h2>Play online</h2>
+<p class="muted">Join anyone's lobby, no code needed. Up to 8 players per lobby. Bots fill the rest of the match, or the host can pick 1v1.</p>
+<div class="prow" style="margin:16px 0 6px"><button class="btn" id="pQuick">Quick join</button><button class="btn dim" id="pCreate">Host a lobby</button></div>
+<h3 class="sub">Open lobbies <span class="muted">${L.length}</span></h3>
+${MP.listErr?`<p class="muted">Couldn't load lobbies. Check your internet and open this tab again.</p>`:L.length?`<ul class="plist lobbies">${L.map(l=>`<li><img alt="" src="${thumb('s',SK[l.host.s]?l.host.s:'recruit')}"><div class="lmeta"><b>${esc(l.host.n||'Player')}'s lobby</b><small>${l.mode==='duel'?'1v1':'Battle royale'} · ${l.n}/8 players${l.state==='match'?' · in a match':''}</small></div><button class="btn sm${l.n>=8?' dim':''}" data-join="${esc(l.code)}"${l.n>=8?' disabled':''}>${l.n>=8?'Full':'Join'}</button></li>`).join('')}</ul>`:`<p class="muted">No one is hosting right now. Press Host a lobby and anyone who opens this tab can join you.</p>`}
+</div></div>`;
       $('#pCreate').onclick=()=>{SFX.click();partyCreate()};
-      const go=()=>{SFX.click();partyJoin($('#pCode').value)};$('#pJoin').onclick=go;$('#pCode').onkeydown=e=>{if(e.key==='Enter')go()};
+      $('#pQuick').onclick=()=>{SFX.click();quickJoin()};
+      $$('[data-join]').forEach(b=>b.onclick=()=>{SFX.click();b.disabled=true;b.textContent='Joining...';partyJoin(b.dataset.join)});
     }else{
+      lobbyWatch(false);
       const v=MP.party,mem=Object.entries(v.members||{}).sort((a,b)=>a[0]<b[0]?-1:1),host=partyHost(),mode=v.mode||'br';
       scr.innerHTML=`<div class="wide narrow"><div class="glass emptyp party">
-<p class="eyebrow">Party code</p><div class="pcode">${esc(MP.code)}</div><p class="muted">Tell your friends this code. They open Party, type it in and press Join.</p>
+<p class="eyebrow">${host?'Your lobby':'In a lobby'}</p><h2>${esc((mem.find(([k])=>k===v.hk)||[0,{}])[1].n||'Player')}'s lobby</h2><p class="muted">${host?'Your lobby is public. Anyone who opens Party can see it and join.':'You joined. The host starts the match.'}</p>
 <h3 class="sub">Players <span class="muted">${mem.length}/8</span></h3>
 <ul class="plist">${mem.map(([k,m])=>`<li><img alt="" src="${thumb('s',SK[m.s]?m.s:'recruit')}"><b>${esc(m.n||'Player')}</b>${k===v.hk?'<span class="ptag host">Host</span>':''}${k===MP.key?'<span class="ptag">You</span>':''}</li>`).join('')}</ul>
 <h3 class="sub">Mode</h3><div class="seg modesel">${[['br','Battle royale'],['duel','1v1']].map(([m,l])=>`<button data-pmode="${m}" aria-pressed="${mode===m}"${host?'':' disabled'}>${l}</button>`).join('')}</div>
 <p class="hint">${mode==='duel'?(mem.length>1?'You two fight each other with the same loadout.':'On your own, 1v1 puts you against a bot.'):'Everyone drops in together. Bots fill the rest of the 51 spots.'}</p>
-<div class="prow">${host?'<button class="btn" id="pStart">Start match</button>':v.state==='match'?'<p class="muted">Your party is in a match. You\'ll be in the next one.</p>':'<p class="muted">Waiting for the host to start the match.</p>'}<button class="btn dim" id="pLeave">Leave party</button></div></div></div>`;
+<div class="prow">${host?'<button class="btn" id="pStart">Start match</button>':v.state==='match'?'<p class="muted">Your party is in a match. You\'ll be in the next one.</p>':'<p class="muted">Waiting for the host to start the match.</p>'}<button class="btn dim" id="pLeave">Leave lobby</button></div></div></div>`;
       $('#pLeave').onclick=()=>{SFX.click();partyLeave()};
       const st=$('#pStart');if(st)st.onclick=()=>{SFX.click();partyStart()};
       $$('[data-pmode]').forEach(b=>b.onclick=()=>{SFX.click();partyMode(b.dataset.pmode)});
@@ -312,13 +320,13 @@ ${ACTIONS.map(([a,l])=>`<div class="bind"><span>${l}</span><button class="key" d
   }
 }
 $('#lobby').addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-go]');if(t){SFX.click();tab=t.dataset.tab||t.dataset.go;renderTab();$('#scr').scrollTop=0;return}
+  const t=e.target.closest('button[data-tab],[data-go]');if(t){SFX.click();tab=t.dataset.tab||t.dataset.go;renderTab();$('#scr').scrollTop=0;return}
   const ws=e.target.closest('[data-wslot]');if(ws){SFX.click();const w=[...P.wheel];w[+ws.dataset.wslot]=null;save({wheel:w});renderTab();return}
   const eq=e.target.closest('[data-equip]');if(eq){SFX.click();const[k,id]=eq.dataset.equip.split(':');
     if(k==='e'){previewEmote(id);const w=[...P.wheel];if(!w.includes(id)){let i=w.indexOf(null);if(i<0){w.shift();w.push(id)}else w[i]=id;save({wheel:w});toast(EM[id].name+' added to your emote wheel')}renderTab();return}
     if(k==='s'){save({skin:id});setLobbyChar(id);toast(SK[id].name+' equipped')}else{save({glider:id});toast(GL[id].name+' glider equipped')}renderTab();return}
   const by=e.target.closest('[data-buy]');if(by){SFX.click();const[k,id]=by.dataset.buy.split(':');buy(k,DATA(k,id));return}
-  const sb=e.target.closest('.seg button');if(sb){SFX.click();const k=sb.parentElement.dataset.opt,v=sb.dataset.v,s=S();s[k]=v==='true'?true:v==='false'?false:v;save({settings:s});renderTab();return}
+  const sb=e.target.closest('.seg[data-opt] button');if(sb){SFX.click();const k=sb.parentElement.dataset.opt,v=sb.dataset.v,s=S();s[k]=v==='true'?true:v==='false'?false:v;save({settings:s});renderTab();return}
   const kb=e.target.closest('[data-bind]');if(kb){$$('.key.wait').forEach(x=>{x.classList.remove('wait');x.textContent=keyName(S().binds[x.dataset.bind])});rebinding=kb.dataset.bind;kb.classList.add('wait');kb.textContent='Press a key'}
 });
 $('#lobby').addEventListener('pointerover',e=>{if(e.target.closest('button,.card')&&!e.target.closest('button,.card').contains(e.relatedTarget))SFX.hover()});

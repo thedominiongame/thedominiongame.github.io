@@ -39,18 +39,40 @@ async function partyCreate(){
 async function partyJoin(code){
   if(!netReady())return toast('Sign in to play with friends.');
   code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==4)return toast('Party codes are 4 letters or numbers.');
+  if(code.length!==4)return;
   try{
     const ref=MP.db.ref('parties/'+code),s=await ref.get();
-    if(!s.exists())return toast('No party with the code '+code+'.');
-    const v=s.val();if(Object.keys(v.members||{}).length>=8)return toast('That party is full (8 players).');
+    if(!s.exists())return toast('That lobby just closed. Pick another one.');
+    const v=s.val();if(Object.keys(v.members||{}).length>=8)return toast('That lobby is full (8 players).');
     await ref.child('members/'+MP.key).set(meCard());ref.child('members/'+MP.key).onDisconnect().remove();
     partyListen(code);SFX.ready();
     if(v.state==='match')toast("They're in a match right now. You'll be in the next one.");
-  }catch(e){console.error(e);toast("Couldn't join. Check the code and your internet.")}
+  }catch(e){console.error(e);toast("Couldn't join that lobby. Check your internet.")}
 }
+/* ---- public lobbies: anyone can see and join, no code needed ---- */
+MP.list=[];MP.lref=null;MP.listErr=false;MP.hbP=0;
+const srvNow=()=>Date.now()+(MP.off||0);
+function lobbyWatch(on){
+  if(!netReady())return;
+  if(on&&!MP.lref){MP.lref=MP.db.ref('parties');MP.listErr=false;
+    MP.lref.on('value',s=>{const v=s.val()||{},now=srvNow();
+      MP.list=Object.entries(v).filter(([c,p])=>p&&p.members&&p.hk&&p.members[p.hk]&&(+p.t||0)>now-120000)
+        .map(([c,p])=>({code:c,host:p.members[p.hk],n:Object.keys(p.members).length,mode:p.mode||'br',state:p.state||'lobby',t:+p.t||0}))
+        .sort((a,b)=>(a.state==='lobby'?0:1)-(b.state==='lobby'?0:1)||b.n-a.n||b.t-a.t);
+      if(!$('#lobby').hidden&&tab==='party'&&!MP.code)renderTab()},
+    e=>{console.error(e);MP.listErr=true;MP.lref=null;if(!$('#lobby').hidden&&tab==='party')renderTab()})}
+  if(!on&&MP.lref){MP.lref.off();MP.lref=null}
+}
+async function quickJoin(){
+  if(!netReady())return toast('Sign in to play online.');
+  const open=MP.list.filter(l=>l.n<8&&l.state==='lobby');
+  if(open.length)return partyJoin(open[0].code);
+  toast('No open lobbies yet, so you are hosting one. Others can join you now.');
+  return partyCreate();
+}
+function partyBeat(on){clearInterval(MP.hbP);MP.hbP=0;if(on)MP.hbP=setInterval(()=>{if(MP.pref&&partyHost())MP.pref.update({t:NOW_TS()}).catch(()=>{})},30000)}
 function partyListen(code){
-  partyOff();MP.code=code;MP.pref=MP.db.ref('parties/'+code);
+  partyOff();MP.code=code;MP.pref=MP.db.ref('parties/'+code);partyBeat(true);
   MP.pref.on('value',s=>{
     const v=s.val();
     if(!v||!v.members||!v.members[MP.key]){const had=!!MP.code;partyOff();if(had)toast('The party was closed.');if(!$('#lobby').hidden)renderTab();return}
@@ -59,7 +81,7 @@ function partyListen(code){
     if(!$('#lobby').hidden&&(tab==='party'||tab==='play'))renderTab();
   });
 }
-function partyOff(){if(MP.pref){MP.pref.off();try{MP.pref.onDisconnect().cancel();MP.pref.child('members/'+MP.key).onDisconnect().cancel()}catch(e){}}MP.pref=null;MP.code=null;MP.party=null}
+function partyOff(){partyBeat(false);if(MP.pref){MP.pref.off();try{MP.pref.onDisconnect().cancel();MP.pref.child('members/'+MP.key).onDisconnect().cancel()}catch(e){}}MP.pref=null;MP.code=null;MP.party=null}
 async function partyLeave(){
   const ref=MP.pref,host=MP.party&&MP.party.hk===MP.key;partyOff();renderTab();if(!ref)return;
   try{if(host)await ref.remove();else await ref.child('members/'+MP.key).remove()}catch(e){}
