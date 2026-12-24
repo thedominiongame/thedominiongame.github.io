@@ -131,6 +131,8 @@ section.sec{position:relative;padding-block:clamp(50px,7vw,100px)}
 .shots figcaption{padding:16px 18px 18px}
 .shots p{color:var(--muted);font-size:15px;margin-top:6px}
 .owinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:36px}
+.owinfo .kv{margin:12px 0 0;color:var(--steel)}
+.owinfo .est{color:var(--muted);font-size:14px;margin-top:12px;max-width:48ch}
 .owinfo ol,.owinfo ul{margin:12px 0 0;padding-left:20px;color:var(--steel);display:grid;gap:6px}
 
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
@@ -419,7 +421,9 @@ ${shot('ow-night','Standing on a country road under the stars','Out of town','Le
 </div>
 <div class="owinfo reveal">
 <div><h3>How to get it</h3><ol><li>Press Download for Windows${OW_DOWNLOAD_URL?'':' when it opens'}.</li><li>Unzip the whole folder.</li><li>Open Palmera.exe to play.</li></ol></div>
-<div><h3>Good to know</h3><ul><li>It needs a Windows PC. It doesn't run in the browser or on a phone.</li><li>You can play it on your own.</li><li>Playing with friends is an early test and only works on the same wifi for now.</li><li>It's version 0.2, so expect some bugs.</li></ul></div>
+<div><h3>Good to know</h3><ul><li>It needs a Windows PC. It doesn't run in the browser or on a phone.</li><li>You can play it on your own.</li><li>Playing with friends is an early test and only works on the same wifi for now.</li><li>It's an early version, so expect some bugs.</li><li>It has fighting, guns and car stealing, so it's made for teens and older.</li></ul></div>
+<div><h3>Controls</h3><dl class="kv"><dt>Walk or drive</dt><dd>W A S D</dd><dt>Jump or handbrake</dt><dd>Space</dd><dt>Get in or out</dt><dd>F</dd><dt>Use or talk</dt><dd>E</dd><dt>Hit or shoot</dt><dd>Left click</dd><dt>Aim</dt><dd>Right click</dd><dt>Phone</dt><dd>P</dd><dt>Map</dt><dd>M</dd><dt>Inventory</dt><dd>Tab</dd><dt>Menu</dt><dd>Esc</dd></dl></div>
+<div><h3>What PC you need</h3><dl class="kv"><dt>Windows</dt><dd>10 or 11, 64-bit</dd><dt>Graphics card</dt><dd>About an RTX 2060, with 6 GB or more</dd><dt>Memory</dt><dd>16 GB</dd><dt>Free space</dt><dd>3 GB</dd></dl><p class="est">This is our best guess. So far we've only tested it on one laptop with an RTX 5050 and 16 GB of memory.</p></div>
 </div>
 <div class="ctas" style="margin-top:24px">${owButton()}</div>`;
 };
