@@ -401,7 +401,7 @@ const featCard=(signedIn)=>`<div class="feat"><div class="art">${ART.royale()}</
 <div class="ctas">${signedIn?'<a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?tab=party">Play online</a>':'<button class="btn gold" type="button" data-auth="up">Sign up to play</button>'}</div></div></div>`;
 /* ---------- Dominion Open World 6 (Windows download) ----------
    Paste the download page link between the quotes to switch the button on. */
-const OW_DOWNLOAD_URL='';
+const OW_DOWNLOAD_URL='https://zachariah10zac.itch.io/dominion-open-world-6';
 const owButton=()=>OW_DOWNLOAD_URL?`<a class="btn gold" href="${esc(OW_DOWNLOAD_URL)}" target="_blank" rel="noopener">Download for Windows</a>`:'<button class="btn" type="button" disabled>Download coming soon</button>';
 const owCard=(extra='')=>`<div class="feat ow"><div class="art"><img src="img/ow-cars.webp" width="1280" height="720" alt="Three supercars on the beach road in Dominion Open World 6"></div><div class="info">
 <div class="badges"><span class="badge new">${OW_DOWNLOAD_URL?'New':'Coming soon'}</span><span class="badge">Windows PC</span><span class="badge">Download</span></div>
@@ -420,8 +420,8 @@ ${shot('ow-sunset','A red sunset over the beach road','Day and night','The time 
 ${shot('ow-night','Standing on a country road under the stars','Out of town','Leave the city and find farms, forests and quiet roads.')}
 </div>
 <div class="owinfo reveal">
-<div><h3>How to get it</h3><ol><li>Press Download for Windows${OW_DOWNLOAD_URL?'':' when it opens'}.</li><li>Unzip the whole folder.</li><li>Open Palmera.exe to play.</li></ol></div>
-<div><h3>Good to know</h3><ul><li>It needs a Windows PC. It doesn't run in the browser or on a phone.</li><li>You can play it on your own.</li><li>Playing with friends is an early test and only works on the same wifi for now.</li><li>It's an early version, so expect some bugs.</li><li>It has fighting, guns and car stealing, so it's made for teens and older.</li></ul></div>
+<div><h3>How to get it</h3><ol><li>Press Download for Windows${OW_DOWNLOAD_URL?'':' when it opens'}. It opens our page on itch.io.</li><li>Download the game there. It's free and about 900 MB.</li><li>Unzip the whole folder.</li><li>Open Palmera.exe to play.</li></ol></div>
+<div><h3>Good to know</h3><ul><li>It needs a Windows PC. It doesn't run in the browser or on a phone.</li><li>You can play it on your own.</li><li>Playing with friends is an early test and only works on the same wifi for now.</li><li>It's an early version, so expect some bugs. If it closes the first time you start it, open it again.</li><li>Windows may show a blue "Windows protected your PC" box, because the game is new and not signed yet.</li><li>It has fighting, guns and car stealing, so it's made for teens and older.</li></ul></div>
 <div><h3>Controls</h3><dl class="kv"><dt>Walk or drive</dt><dd>W A S D</dd><dt>Jump or handbrake</dt><dd>Space</dd><dt>Get in or out</dt><dd>F</dd><dt>Use or talk</dt><dd>E</dd><dt>Hit or shoot</dt><dd>Left click</dd><dt>Aim</dt><dd>Right click</dd><dt>Phone</dt><dd>P</dd><dt>Map</dt><dd>M</dd><dt>Inventory</dt><dd>Tab</dd><dt>Menu</dt><dd>Esc</dd></dl></div>
 <div><h3>What PC you need</h3><dl class="kv"><dt>Windows</dt><dd>10 or 11, 64-bit</dd><dt>Graphics card</dt><dd>About an RTX 2060, with 6 GB or more</dd><dt>Memory</dt><dd>16 GB</dd><dt>Free space</dt><dd>3 GB</dd></dl><p class="est">This is our best guess. So far we've only tested it on one laptop with an RTX 5050 and 16 GB of memory.</p></div>
 </div>
