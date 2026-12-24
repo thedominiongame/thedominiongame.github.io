@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dominion Games</title>
-<meta name="description" content="Dominion Games: free games in your browser with one account. Play Dominion Royale, a 3D battle royale with building, 1v1s and parties with friends.">
+<meta name="description" content="Dominion Games: play Dominion Royale free in your browser with no download, and see Dominion Open World 6, an open world city game for Windows PC.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -121,6 +121,20 @@ section.sec{position:relative;padding-block:clamp(50px,7vw,100px)}
 .stats b{display:block;font:700 22px/1.1 "Chakra Petch",sans-serif}
 .stats span{font-size:12px;color:var(--muted)}
 
+.feat .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.owname{display:flex;align-items:center;gap:16px}
+.owname img{flex:none;width:72px;height:72px}
+.feat.ow h3{font-size:clamp(28px,2.7vw,38px)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shots figure{margin:0;background:var(--panel);border:1px solid var(--line)}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.shots figcaption{padding:16px 18px 18px}
+.shots p{color:var(--muted);font-size:15px;margin-top:6px}
+.owinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:36px}
+.owinfo .kv{margin:12px 0 0;color:var(--steel)}
+.owinfo .est{color:var(--muted);font-size:14px;margin-top:12px;max-width:48ch}
+.owinfo ol,.owinfo ul{margin:12px 0 0;padding-left:20px;color:var(--steel);display:grid;gap:6px}
+
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
 .mode{position:relative;display:block;background:var(--panel);border:1px solid var(--line);overflow:hidden;text-decoration:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
 .mode:hover{transform:translateY(-6px);border-color:var(--c,#e5383b);box-shadow:0 20px 50px #000a,0 0 30px color-mix(in srgb,var(--c,#e5383b) 30%,transparent)}
@@ -185,10 +199,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 @media (max-width:900px){
 .hero .wrap{grid-template-columns:minmax(0,1fr)}
 .lbar nav{display:none}
-.feat{grid-template-columns:minmax(0,1fr)}
+.feat{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feat .art::after{background:linear-gradient(0deg,var(--panel),transparent 50%)}
 .road{grid-template-columns:repeat(2,minmax(0,1fr))}
 .top .brand .wm{display:none}}
+@media (max-width:620px){.shots,.owinfo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.coins span{display:none}.me span:last-child{display:none}.lbar .btn.dim{display:none}.stats b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -229,7 +244,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 <div id="auth" hidden>
   <header class="lbar pad">
     <a class="brand" href="#top"><svg width="40" height="40"><use href="#sigil"/></svg><span class="wm">DOMINION GAMES</span></a>
-    <nav aria-label="Site"><a href="#games">Games</a><a href="#modes">Modes</a><a href="#why">Why play</a></nav>
+    <nav aria-label="Site"><a href="#games">Games</a><a href="#modes">Modes</a><a href="#openworld">Open World 6</a><a href="#why">Why play</a></nav>
     <button class="btn dim sm" type="button" data-auth="in">Log in</button>
     <button class="btn sm" type="button" data-auth="up">Sign up free</button>
   </header>
@@ -238,10 +253,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     <div class="bgfx" data-bg></div>
     <div class="wrap">
       <div class="in">
-        <p class="eyebrow">Free · In your browser · No download</p>
+        <p class="eyebrow">Dominion Royale · Free in your browser · No download</p>
         <h1>Drop in.<br><span class="hl">Take the zone.</span></h1>
-        <p class="lead">Dominion Games is your home for free browser games. One account keeps your coins, skins and wins on any computer.</p>
-        <div class="chips"><span class="chip"><i></i>Dominion Royale is live</span><span class="chip">3D battle royale</span><span class="chip">Party with friends</span><span class="chip">1v1 mode</span></div>
+        <p class="lead">Play Dominion Royale straight in your browser. One account keeps your coins, skins and wins on any computer. Want a whole city to explore? Dominion Open World 6 is our game for Windows PC.</p>
+        <div class="chips"><span class="chip"><i></i>Dominion Royale is live</span><span class="chip">3D battle royale</span><span class="chip">Party with friends</span><span class="chip">1v1 mode</span><a class="chip" href="#openworld">Dominion Open World 6 for Windows</a></div>
         <div class="ctas"><button class="btn gold" type="button" data-auth="up">Create free account</button><a class="btn dim" href="#games">See the games</a></div>
       </div>
       <div class="card in" style="animation-delay:.15s" id="authCard">
@@ -266,8 +281,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 
   <section class="sec pad" id="games">
     <div class="wrap">
-      <div class="sechead reveal"><div><p class="eyebrow">Games</p><h2>Play right now</h2><p>Every game runs in your browser. Make an account once and jump into any of them.</p></div></div>
+      <div class="sechead reveal"><div><p class="eyebrow">Games</p><h2>Two games, two ways to play</h2><p>Dominion Royale runs in your browser with nothing to download. Dominion Open World 6 is a bigger game that you download to a Windows PC.</p></div></div>
       <div class="reveal" data-feat></div>
+      <div class="reveal" data-owfeat style="margin-top:16px"></div>
     </div>
   </section>
 
@@ -278,9 +294,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     </div>
   </section>
 
+  <section class="sec pad" id="openworld" style="padding-top:0">
+    <div class="wrap" data-ow></div>
+  </section>
+
   <section class="sec pad" id="why" style="padding-top:0">
     <div class="wrap">
-      <div class="sechead reveal"><div><p class="eyebrow">Why Dominion</p><h2>Built for playing with mates</h2></div></div>
+      <div class="sechead reveal"><div><p class="eyebrow">Why Dominion Royale</p><h2>Built for playing with mates</h2></div></div>
       <div class="why reveal">
         <div><svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 3 32 9v10c0 8-6 13-14 15C10 32 4 27 4 19V9z" fill="#e5383b"/></svg><h3>One account</h3><p>Your coins, skins, emotes and battle pass save to your account.</p></div>
         <div><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="12" cy="12" r="6" fill="#ffd23f"/><circle cx="25" cy="14" r="5" fill="#e5383b"/><path d="M2 32c0-7 4-12 10-12s10 5 10 12zM17 32c1-6 4-10 8-10s9 4 9 10z" fill="#c9ccd3"/></svg><h3>Open lobbies</h3><p>Host a lobby or join anyone online. No codes, just press Join.</p></div>
@@ -290,8 +310,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     </div>
   </section>
 
-  <section class="band pad"><div class="wrap"><h2>Ready to drop?</h2><p>It's free. Make an account in 10 seconds and you're in the lobby.</p><button class="btn gold" type="button" data-auth="up">Create free account</button></div></section>
-  <footer class="pad"><div class="wrap"><span>© Dominion Games</span><span>Made for the browser · Best with a mouse and keyboard</span></div></footer>
+  <section class="band pad"><div class="wrap"><h2>Ready to drop?</h2><p>Dominion Royale is free, with no download. Make an account in 10 seconds and you're in the lobby.</p><button class="btn gold" type="button" data-auth="up">Create free account</button></div></section>
+  <footer class="pad"><div class="wrap"><span>© Dominion Games</span><span>Dominion Royale plays in your browser · Best with a mouse and keyboard</span></div></footer>
 </div>
 
 <!-- ============ LAUNCHER (signed in) ============ -->
@@ -374,11 +394,39 @@ ${guy(200,300,2,'#5fe07a','#e0b088',0)}${guy(280,300,2.3,'#ffd23f','#c88a5a',1)}
 soon:(c)=>`<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="360" fill="${c}"/><path d="M0 260 140 200 260 240 400 180 520 220 640 190V360H0z" fill="#00000055"/><text x="320" y="200" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="120" fill="#ffffff18">?</text></svg>`
 };
 const featCard=(signedIn)=>`<div class="feat"><div class="art">${ART.royale()}</div><div class="info">
-<div class="badges"><span class="badge live">Live now</span><span class="badge new">New: multiplayer</span><span class="badge">3D</span></div>
+<div class="badges"><span class="badge live">Live now</span><span class="badge new">New: multiplayer</span><span class="badge">Plays in your browser</span><span class="badge">No download</span></div>
 <h3>Dominion Royale</h3>
 <p>Ride the drop ship with up to 50 others, land anywhere on a huge island, loot chests, build forts and be the last one standing.</p>
 <div class="stats"><div><b>51</b><span>per match</span></div><div><b>42</b><span>skins</span></div><div><b>3</b><span>modes</span></div></div>
 <div class="ctas">${signedIn?'<a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?tab=party">Play online</a>':'<button class="btn gold" type="button" data-auth="up">Sign up to play</button>'}</div></div></div>`;
+/* ---------- Dominion Open World 6 (Windows download) ----------
+   Paste the download page link between the quotes to switch the button on. */
+const OW_DOWNLOAD_URL='';
+const owButton=()=>OW_DOWNLOAD_URL?`<a class="btn gold" href="${esc(OW_DOWNLOAD_URL)}" target="_blank" rel="noopener">Download for Windows</a>`:'<button class="btn" type="button" disabled>Download coming soon</button>';
+const owCard=(extra='')=>`<div class="feat ow"><div class="art"><img src="img/ow-cars.webp" width="1280" height="720" alt="Three supercars on the beach road in Dominion Open World 6"></div><div class="info">
+<div class="badges"><span class="badge new">${OW_DOWNLOAD_URL?'New':'Coming soon'}</span><span class="badge">Windows PC</span><span class="badge">Download</span></div>
+<div class="owname"><img src="img/ow-icon.webp" width="72" height="72" alt=""><h3>Dominion Open World 6</h3></div>
+<p>Explore the city of Palmera and everything around it. Drive, fly, race, fish, buy a house, or see how many police stars you can get.</p>
+<div class="ctas">${owButton()}${extra}</div></div></div>`;
+const owMore=()=>{
+  const shot=(f,alt,title,text,w=1280,h=720)=>`<figure><img src="img/${f}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}"><figcaption><h3>${title}</h3><p>${text}</p></figcaption></figure>`;
+  return `<div class="sechead reveal"><div><p class="eyebrow">Dominion Open World 6</p><h2>A whole city to mess around in</h2><p>No missions and no story. Just pick something and go do it.</p></div></div>
+<div class="shots reveal">
+${shot('ow-city','Palmera from the air, with towers behind a long beach','Palmera','Beaches, towers, small towns, islands, a swamp, an airport and a military base.',1600,900)}
+${shot('ow-drive','Driving a yellow car past palm trees at 120 km/h','Drive anything','Buy cars, paint them, upgrade them and race them.')}
+${shot('ow-plane','An orange airliner flying over fields towards the sea','Fly','Take a plane from the airport and see the whole map.')}
+${shot('ow-phone','The in-game phone open on a city street','Your own phone','Call your car, buy a house, take photos and message people.',960,540)}
+${shot('ow-sunset','A red sunset over the beach road','Day and night','The time and the weather change while you play.')}
+${shot('ow-night','Standing on a country road under the stars','Out of town','Leave the city and find farms, forests and quiet roads.')}
+</div>
+<div class="owinfo reveal">
+<div><h3>How to get it</h3><ol><li>Press Download for Windows${OW_DOWNLOAD_URL?'':' when it opens'}.</li><li>Unzip the whole folder.</li><li>Open Palmera.exe to play.</li></ol></div>
+<div><h3>Good to know</h3><ul><li>It needs a Windows PC. It doesn't run in the browser or on a phone.</li><li>You can play it on your own.</li><li>Playing with friends is an early test and only works on the same wifi for now.</li><li>It's an early version, so expect some bugs.</li><li>It has fighting, guns and car stealing, so it's made for teens and older.</li></ul></div>
+<div><h3>Controls</h3><dl class="kv"><dt>Walk or drive</dt><dd>W A S D</dd><dt>Jump or handbrake</dt><dd>Space</dd><dt>Get in or out</dt><dd>F</dd><dt>Use or talk</dt><dd>E</dd><dt>Hit or shoot</dt><dd>Left click</dd><dt>Aim</dt><dd>Right click</dd><dt>Phone</dt><dd>P</dd><dt>Map</dt><dd>M</dd><dt>Inventory</dt><dd>Tab</dd><dt>Menu</dt><dd>Esc</dd></dl></div>
+<div><h3>What PC you need</h3><dl class="kv"><dt>Windows</dt><dd>10 or 11, 64-bit</dd><dt>Graphics card</dt><dd>About an RTX 2060, with 6 GB or more</dd><dt>Memory</dt><dd>16 GB</dd><dt>Free space</dt><dd>3 GB</dd></dl><p class="est">This is our best guess. So far we've only tested it on one laptop with an RTX 5050 and 16 GB of memory.</p></div>
+</div>
+<div class="ctas" style="margin-top:24px">${owButton()}</div>`;
+};
 const modeCards=(signedIn)=>{
   const m=(c,art,title,desc,href,tag)=>`<a class="mode" style="--c:${c}" ${signedIn?`href="${href}"`:'href="#top" data-auth="up"'}><div class="pic">${art}<span class="play">${signedIn?'Play':'Sign up'} ›</span></div><div class="meta"><div class="badges">${tag}</div><h3>${title}</h3><p>${desc}</p></div></a>`;
   return m('#e5383b',ART.royale(),'Battle royale','You and up to 50 bots or friends. Last one standing wins.','game.html','<span class="badge">Solo or party</span>')
@@ -444,6 +492,7 @@ let api=FIREBASE_CONFIG?firebaseBackend():demoBackend();
 /* ---------- landing + login ---------- */
 bg($('[data-bg]'));
 $('[data-feat]').innerHTML=featCard(false);$('[data-modes]').innerHTML=modeCards(false);
+$('[data-owfeat]').innerHTML=owCard('<a class="btn dim" href="#openworld">See pictures</a>');$('[data-ow]').innerHTML=owMore();
 let mode='in';
 function setMode(m){
   mode=m;
@@ -494,8 +543,8 @@ home:()=>`<section class="feature pad"><div class="bgfx" data-bg></div><div clas
 <div class="now"><b>New</b><span>Party multiplayer</span></div>
 <div class="now"><b>New</b><span>1v1 mode</span></div>
 </div></div></section>
-<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div></div></section>`,
-library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Everything on your Dominion account.</p></div></div>${featCard(true)}<div class="modes" style="margin-top:16px">${modeCards(true)}</div></div></section>`,
+<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div><div class="reveal" style="margin-top:16px">${owCard('<a class="btn dim" href="#library">See pictures</a>')}</div></div></section>`,
+library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale plays in your browser. Dominion Open World 6 is a Windows download.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${owCard()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
 friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Open lobbies: anyone can join, no codes.</p></div></div>
 <div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="22" r="10" fill="#2a2a31"/><path d="M6 54c0-11 8-18 18-18s18 7 18 18z" fill="#2a2a31"/><circle cx="44" cy="24" r="8" fill="#a4161a"/><path d="M30 54c1-9 7-15 14-15s14 6 14 15z" fill="#e5383b"/></svg>
 <div><h3>How to play online</h3><p>1. Open Dominion Royale and go to the Online tab. 2. Press Quick join, or pick a lobby from the list and press Join. No codes. 3. Want your mates in? Press Host a lobby and they press Join on it. 4. The host picks Battle royale or 1v1 and starts the match.</p><div class="ctas" style="margin-top:16px"><a class="btn" href="game.html?tab=party">Play online</a></div></div></div></div></section>`,
