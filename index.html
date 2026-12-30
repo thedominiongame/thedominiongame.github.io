@@ -68,6 +68,7 @@ a{color:inherit}
 .lbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:24px;min-height:76px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand .wm{font-size:22px;letter-spacing:.08em}
+.lbar .wm,.lbar nav a,.lbar .btn{white-space:nowrap}
 .lbar nav{display:flex;gap:6px;margin-right:auto}
 .lbar nav a{color:var(--steel);text-decoration:none;font-family:"Chakra Petch",sans-serif;font-weight:700;padding:10px 12px}
 .lbar nav a:hover{color:#fff}
@@ -209,7 +210,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 .road{grid-template-columns:repeat(2,minmax(0,1fr))}
 .top .brand .wm{display:none}}
 @media (max-width:620px){.shots,.owinfo,.vs{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){.coins span{display:none}.me span:last-child{display:none}.lbar .btn.dim{display:none}.stats b{font-size:18px}}
+@media (max-width:520px){.lbar .wm{white-space:normal;font-size:18px}.coins span{display:none}.me span:last-child{display:none}.lbar .btn.dim{display:none}.stats b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
