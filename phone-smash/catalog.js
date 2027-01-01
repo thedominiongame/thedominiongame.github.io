@@ -141,7 +141,7 @@ export const PHONES = [
   A('duo', 'PearPhone Duo', 2026, [117.8, 84.1, 11.3], 2000, 'glass', 'bar2', [5.4, 1.455, 'dot'], { col: '#1e2b4a', fold: 1, tough: .9, matt: 1, note: 'Pear\'s first folding phone' }),
   S('s26', 'Comet S26', 2026, [149.6, 71.7, 7.2], 900, 'glass', 'pill3', dot(6.3), { col: '#4b4f9c', matt: 1 }),
   S('s26p', 'Comet S26+', 2026, [158.4, 75.8, 7.3], 1100, 'glass', 'pill3', dot(6.7), { col: '#a9cfe8', matt: 1 }),
-  S('s26u', 'Comet S26 Ultra', 2026, [163.6, 78.1, 7.94], 1300, 'glass', 's26u', dot(6.9, 2.158), { col: '#2b2d32', matt: 1, pen: 1, tough: 1.2, note: 'Dad\'s work phone' }),
+  S('s26u', 'Comet S26 Ultra', 2026, [163.6, 78.1, 7.94], 1300, 'glass', 's26u', dot(6.9, 2.158), { col: '#2b2d32', matt: 1, pen: 1, tough: 1.2 }),
   S('a57', 'Comet A57', 2026, [161.5, 76.8, 6.9], 550, 'glass', 'islL', dot(6.7), { col: '#a9cbe0' }),
   S('flip8', 'Comet Z Flip8', 2026, [166.9, 75.4, 6.1], 1200, 'glass', 'flip2', dot(6.9, 2.33), { col: '#f0b9c9', hinge: 1, tough: .9 }),
   S('fold8', 'Comet Z Fold8', 2026, [123.9, 81.9, 9.7], 1900, 'glass', 'pillV', [5.5, 1.5, 'dot'], { col: '#c6b6e0', fold: 1, tough: .9, matt: 1 }),
