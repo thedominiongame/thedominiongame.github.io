@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Player numbers · Dominion Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08080a;--panel:#121216;--line:#26262e;--ink:#f4f1ee;--muted:#a5a1ab;--gold:#ffd23f;--red:#e5383b}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 64px}
+h1,h2,.n{font-family:"Chakra Petch",Inter,sans-serif;font-weight:700;line-height:1.1}
+h1{font-size:34px}h2{font-size:21px}a{color:var(--gold)}p{color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.n{font-size:60px;margin-top:14px}.what{color:var(--ink);font-weight:500}
+dl{display:flex;gap:32px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}dt{color:var(--muted);font-size:14px}dd{margin:0;font-size:22px;font-weight:700}
+.extra{margin-top:14px;font-size:15px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:620px}.box p+p{margin-top:10px}
+#foot{margin-top:24px;max-width:70ch}#foot p+p{margin-top:8px}
+button{font:700 16px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--gold);color:#16130a;cursor:pointer}
+button:disabled{opacity:.6}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Player numbers</h1><button id="again" type="button" hidden>Refresh</button></header>
+<div class="box" id="msg" role="status"><p>Loading...</p></div>
+<div class="grid" id="grid" hidden></div>
+<div id="foot" hidden><p>You are not counted. This browser is now marked as yours. Open this page once on each phone or computer you play on, so those don't count either.</p>
+<p>Someone who plays Dominion Phone Smash on two devices counts as two people, because that game has no login.</p>
+<p><a href="./">Back to Dominion Games</a></p></div>
+</main>
+<script src="count.js?v=1"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,connectAuthEmulator} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,connectFirestoreEmulator,collection,doc,query,where,getCountFromServer,getDocFromServer,deleteDoc,Timestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const $=s=>document.querySelector(s);
+const GAMES=[['royale','Dominion Royale','played a match'],['smash','Dominion Phone Smash','played'],['royale2','Dominion Royale 2','pressed Download'],['openworld','Dominion Open World 6','pressed Download']];
+const app=initializeApp({apiKey:'AIzaSyAEOlBBfGLoaEDMNj99ppHBJd0jFU57Qbc',authDomain:'dominion-games.firebaseapp.com',projectId:'dominion-games',appId:'1:363554250594:web:3375b10bb3023e456c163b'});
+const auth=getAuth(app),db=getFirestore(app);
+if(window.DG_EMU){connectAuthEmulator(auth,DG_EMU.auth,{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',DG_EMU.fs)}
+const say=(...lines)=>{const b=$('#msg');b.replaceChildren(...lines.map(l=>{const p=document.createElement('p');p.append(...[].concat(l));return p}));b.hidden=false;$('#grid').hidden=$('#foot').hidden=$('#again').hidden=true};
+const link=(h,t)=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a};
+const people=g=>collection(db,'plays',g,'people'),num=async q=>(await getCountFromServer(q)).data().count;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function load(me){
+  $('#again').disabled=true;
+  try{
+    /* Take the owner out first. Only the owner's account is allowed to do this, so for anyone else it stops here. */
+    const codes=await dgCodes(me.uid);
+    await Promise.all(GAMES.flatMap(([g])=>codes.map(c=>deleteDoc(doc(people(g),c)))));
+    try{localStorage.setItem('dg.owner','1')}catch(e){}
+    const day=new Date();day.setHours(0,0,0,0);const week=new Date(day);week.setDate(week.getDate()-6);
+    const since=(g,t)=>num(query(people(g),where('last','>=',Timestamp.fromDate(t))));
+    const mine=await getDocFromServer(doc(db,'players',me.uid)),m=mine.exists()?(mine.data().stats||{}).matches||0:0;
+    const [rows,made,done]=await Promise.all([
+      Promise.all(GAMES.map(([g])=>Promise.all([num(people(g)),since(g,day),since(g,week)]))),
+      num(collection(db,'players')),num(query(collection(db,'players'),where('stats.matches','>=',1)))]);
+    $('#grid').replaceChildren(...GAMES.map(([g,name,did],i)=>{
+      const [all,today,wk]=rows[i],c=el('section','card'),d=el('dl');
+      for(const [k,v] of [['Today',today],['Last 7 days',wk]]){const x=el('div');x.append(el('dt','',k),el('dd','',v.toLocaleString()));d.append(x)}
+      c.append(el('h2','',name),el('div','n',all.toLocaleString()),el('p','what',`${all===1?'person':'people'} ${did} since the counter started`),d);
+      if(g==='royale')c.append(el('p','extra',`From before the counter too: ${(made-(mine.exists()?1:0)).toLocaleString()} accounts made, and ${(done-(m>=1?1:0)).toLocaleString()} of them finished a match.`));
+      if(g==='royale2'||g==='openworld'){const p=el('p','extra','itch.io counts the finished downloads: ');p.append(link('https://itch.io/dashboard','open your itch.io dashboard'));c.append(p)}
+      return c}));
+    $('#msg').hidden=true;$('#grid').hidden=$('#foot').hidden=$('#again').hidden=false;
+  }catch(e){
+    if(e&&e.code==='permission-denied')say('This page only works for the owner of Dominion Games.',[link('./','Back to Dominion Games')]);
+    else{console.error(e);say("Couldn't load the numbers. Check your internet, then refresh the page.")}
+  }
+  $('#again').disabled=false;
+}
+onAuthStateChanged(auth,u=>{
+  if(!u)return say(['You need to be logged in. ',link('./#login','Log in to Dominion Games'),', then come back to this page.']);
+  $('#again').onclick=()=>load(u);load(u);
+});
+</script>
+</body>
+</html>

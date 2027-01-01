@@ -358,6 +358,7 @@ const FIREBASE_CONFIG = {
   appId: "1:363554250594:web:3375b10bb3023e456c163b"
 };
 </script>
+<script src="count.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -653,6 +654,9 @@ $('#meBtn').addEventListener('click',e=>{e.stopPropagation();toggleMenu($('#menu
 document.addEventListener('click',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))toggleMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;toggleMenu(false);if(b.dataset.m==='out')api.signOut();else location.hash='account'});
+
+/* Count people who press a download button. */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;if(a.href===R2_DOWNLOAD_URL)dgCount('royale2');else if(a.href===OW_DOWNLOAD_URL)dgCount('openworld')});
 
 api.init(onUser).catch(()=>{
   api=demoBackend();

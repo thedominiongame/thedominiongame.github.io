@@ -1119,6 +1119,7 @@ function drawMap(c,big){
 let raf=0,last=0;
 function startMatch(){
   uid=0;newMatch();
+  if(window.dgCount&&!OFFLINE){const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser;dgCount('royale',u&&u.uid)}
   $('#lobby').hidden=true;$('#game').hidden=false;$('#end').hidden=true;$('#pause').hidden=true;$('#mapo').hidden=true;
   lastBar='';initThree();
   if(typeof stopLobby==='function')stopLobby();
