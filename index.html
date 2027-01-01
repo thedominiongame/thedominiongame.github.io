@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dominion Games</title>
-<meta name="description" content="Dominion Games: play Dominion Royale and Phone Smash free in your browser with no download, plus two games for Windows PC: Dominion Royale 2 and Dominion Open World 6.">
+<meta name="description" content="Dominion Games: play Dominion Royale and Dominion Phone Smash free in your browser with no download, plus two games for Windows PC: Dominion Royale 2 and Dominion Open World 6.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -439,10 +439,10 @@ ${shot('ow-night','Standing on a country road under the stars','Out of town','Le
 </div>
 <div class="ctas" style="margin-top:24px">${owButton()}</div>`;
 };
-/* ---------- Phone Smash (browser game in phone-smash/, no account needed) ---------- */
-const psCard=()=>`<div class="feat ow"><div class="art"><img src="img/ps-smash.webp" width="1280" height="720" alt="An explosion throws a phone across a building site in Phone Smash"></div><div class="info">
+/* ---------- Dominion Phone Smash (browser game in phone-smash/, no account needed) ---------- */
+const psCard=()=>`<div class="feat ow"><div class="art"><img src="img/ps-smash.webp" width="1280" height="720" alt="An explosion throws a phone across a building site in Dominion Phone Smash"></div><div class="info">
 <div class="badges"><span class="badge new">New game</span><span class="badge">Plays in your browser</span><span class="badge">No account needed</span></div>
-<h3>Phone Smash</h3>
+<h3>Dominion Phone Smash</h3>
 <p>Wreck phones to earn money, then buy better phones to wreck. Start with a hammer and work up to an airstrike. Can you break the Nokia 3310?</p>
 <div class="ctas"><a class="btn gold" href="phone-smash/">Play now</a></div></div></div>`;
 /* ---------- Dominion Royale 2 (Windows download) ----------
@@ -486,7 +486,7 @@ const gameTiles=(signedIn)=>{
   return t('dr-match','Two players face off in a town in Dominion Royale','Browser','Dominion Royale','Land on the island, loot, build forts and be the last one standing. Play bots or friends.',signedIn?'href="game.html"':up,signedIn?'Play now':'Play free',signedIn?more('game.html?tab=party','Play online'):more('#modes','See the modes'))
     +t('dr2-fight','Firing a rifle at another player in front of the city in Dominion Royale 2','Windows PC','Dominion Royale 2','Our new battle royale. Jump off the balloon bus and beat up to 50 bots and the storm.',ext(R2_DOWNLOAD_URL),'Download',more(signedIn?'#library':'#royale2','Pictures and info'))
     +t('ow-cars','Three supercars on the beach road in Dominion Open World 6','Windows PC','Dominion Open World 6','A whole city to mess around in. Drive, fly, race, fish, buy a house or run from the police.',ext(OW_DOWNLOAD_URL),'Download',more(signedIn?'#library':'#openworld','Pictures and info'))
-    +t('ps-smash','An explosion throws a phone across a building site in Phone Smash','Browser','Phone Smash','Wreck phones to earn money, then buy better phones to wreck. Can you break the Nokia 3310?','href="phone-smash/"','Play now','<span class="more">No account needed</span>');
+    +t('ps-smash','An explosion throws a phone across a building site in Dominion Phone Smash','Browser','Dominion Phone Smash','Wreck phones to earn money, then buy better phones to wreck. Can you break the Nokia 3310?','href="phone-smash/"','Play now','<span class="more">No account needed</span>');
 };
 const modeCards=(signedIn)=>{
   const m=(c,art,title,desc,href,tag)=>`<a class="mode" style="--c:${c}" ${signedIn?`href="${href}"`:'href="#login" data-auth="up"'}><div class="pic">${art}<span class="play">${signedIn?'Play':'Sign up'} ›</span></div><div class="meta"><div class="badges">${tag}</div><h3>${title}</h3><p>${desc}</p></div></a>`;
@@ -599,7 +599,7 @@ home:()=>`<section class="hero pad" style="min-height:0;padding-top:40px"><div c
 <h1>Pick a <span class="hl">game.</span></h1>
 <div class="tiles">${gameTiles(true)}</div></div></section>
 <section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Dominion Royale</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div></div></section>`,
-library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale and Phone Smash play in your browser. Dominion Royale 2 and Dominion Open World 6 are Windows downloads.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${psCard()}<div style="margin-top:16px">${r2Card()}</div><div style="margin-top:16px">${owCard()}</div></div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${r2More()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
+library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale and Dominion Phone Smash play in your browser. Dominion Royale 2 and Dominion Open World 6 are Windows downloads.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${psCard()}<div style="margin-top:16px">${r2Card()}</div><div style="margin-top:16px">${owCard()}</div></div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${r2More()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
 friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Open lobbies: anyone can join, no codes.</p></div></div>
 <div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="22" r="10" fill="#2a2a31"/><path d="M6 54c0-11 8-18 18-18s18 7 18 18z" fill="#2a2a31"/><circle cx="44" cy="24" r="8" fill="#a4161a"/><path d="M30 54c1-9 7-15 14-15s14 6 14 15z" fill="#e5383b"/></svg>
 <div><h3>How to play online</h3><p>1. Open Dominion Royale and go to the Online tab. 2. Press Quick join, or pick a lobby from the list and press Join. No codes. 3. Want your mates in? Press Host a lobby and they press Join on it. 4. The host picks Battle royale or 1v1 and starts the match.</p><div class="ctas" style="margin-top:16px"><a class="btn" href="game.html?tab=party">Play online</a></div></div></div></div></section>`,
