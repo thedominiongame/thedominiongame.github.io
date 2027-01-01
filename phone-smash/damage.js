@@ -9,7 +9,7 @@ const uvOf = (f, p) => f < 2 ? [p.x + BX, p.y + BY] : f < 4 ? [p.y + BY, p.z - Z
 
 export class Skin {
   constructor(half, glass) {
-    this.hv = new T.Vector3(); this.zu = { value: 0 }; this.setHalf(half); this.glass = glass; this.a = this.make('#008000'); this.c = glass ? this.make('#808000') : null; this.holes = this.mask(); this.cells = [[], []]; this.gone = [[], []];
+    this.hv = new T.Vector3(); this.zu = { value: 0 }; this.setHalf(half); this.glass = glass; this.rev = [0, 0, 0, 0, 0, 0]; this.a = this.make('#008000'); this.c = glass ? this.make('#808000') : null; this.holes = this.mask(); this.cells = [[], []]; this.gone = [[], []];
   }
   make(fill) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = fill; g.fillRect(0, 0, W, H);
@@ -18,21 +18,25 @@ export class Skin {
   // Missing chunks, one picture for the back (left half) and the front (right half)
   mask() { const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; return { g, t }; }
   inside(face, x, y) { return this.gone[face].some(P => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }); }
-  hole(face, P) { const g = this.holes.g; this.gone[face].push(P); g.save(); g.beginPath(); g.rect(face * 512, 0, 512, 1024); g.clip(); g.translate(face * 512, 0); g.scale(512 / 86, 1024 / 172); g.fillStyle = '#fff'; g.beginPath(); P.forEach((v, i) => i ? g.lineTo(v[0] + BX, v[1] + BY) : g.moveTo(v[0] + BX, v[1] + BY)); g.fill(); g.restore(); this.holes.t.needsUpdate = true; }
-  reset() { this.cells = [[], []]; this.gone = [[], []]; this.holes.g.fillStyle = '#000'; this.holes.g.fillRect(0, 0, 1024, 1024); this.holes.t.needsUpdate = true; for (const s of [this.a, this.c]) if (s) { s.g.globalCompositeOperation = 'source-over'; s.g.globalAlpha = 1; s.g.fillStyle = s.fill; s.g.fillRect(0, 0, W, H); s.t.needsUpdate = true; } }
-  wash() { const g = this.a.g; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ffff00'; g.fillRect(0, 0, W, H); this.a.t.needsUpdate = true; }
-  setHalf(h, kz = 1) { this.half = h; this.kz = kz; this.hv.set(h.x, h.y, h.z1); this.zu.value = h.z0; }
+  hole(face, P) { const g = this.holes.g; this.gone[face].push(P); if (this.s !== 1) P = P.map(v => [v[0] * this.s, v[1] * this.s]); g.save(); g.beginPath(); g.rect(face * 512, 0, 512, 1024); g.clip(); g.translate(face * 512, 0); g.scale(512 / 86, 1024 / 172); g.fillStyle = '#fff'; g.beginPath(); P.forEach((v, i) => i ? g.lineTo(v[0] + BX, v[1] + BY) : g.moveTo(v[0] + BX, v[1] + BY)); g.fill(); g.restore(); this.holes.t.needsUpdate = true; }
+  reset() { this.bump(); this.cells = [[], []]; this.gone = [[], []]; this.holes.g.fillStyle = '#000'; this.holes.g.fillRect(0, 0, 1024, 1024); this.holes.t.needsUpdate = true; for (const s of [this.a, this.c]) if (s) { s.g.globalCompositeOperation = 'source-over'; s.g.globalAlpha = 1; s.g.fillStyle = s.fill; s.g.fillRect(0, 0, W, H); s.t.needsUpdate = true; } }
+  bump() { this.rev = this.rev.map(v => v + 1); }
+  // Brings the marks on one face over from another skin: new place = m.k * old place + m.t
+  copy(src, m) { for (const n of ['a', 'c']) { if (!this[n]) continue; const g = this[n].g, A = i => m.k[i] * this.s / src.s, B = [BX, BY], E = i => ORG[m.to][i] + (m.t[i] * this.s + B[i]) * PX - A(i) * (ORG[m.from][i] + B[i] * PX), q = (i, v) => ORG[m.from][i] + (v * src.s + B[i]) * PX, x = q(0, m.box[0]), y = q(1, m.box[1]), w = q(0, m.box[2]) - x, h = q(1, m.box[3]) - y; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.setTransform(A(0), 0, 0, A(1), E(0), E(1)); g.drawImage(src[n].g.canvas, x, y, w, h, x, y, w, h); g.restore(); this[n].t.needsUpdate = true; }
+    if (!m.to && !m.from) for (const P of src.gone[0]) if (!P.seen) { const q = P.map(v => [v[0] * m.k[0] + m.t[0], v[1] * m.k[1] + m.t[1]]), x = P[0][0], y = P[0][1]; if (x < m.box[0] || x > m.box[2] || y < m.box[1] || y > m.box[3]) continue; P.seen = q.seen = 1; this.hole(0, q); } }
+  wash() { this.bump(); const g = this.a.g; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#ffff00'; g.fillRect(0, 0, W, H); this.a.t.needsUpdate = true; }
+  setHalf(h, kz = 1, s = 1) { this.half = h; this.kz = kz; this.s = s; this.hv.set(h.x, h.y, h.z1); this.zu.value = h.z0; }
   // Thick phones are squashed to the same depth before they are painted on
-  flat(p) { return { x: p.x, y: p.y, z: p.z * this.kz }; }
+  flat(p) { return { x: p.x * this.s, y: p.y * this.s, z: p.z * this.kz }; } // wide phones are shrunk to fit too
   px(f, p) { const u = uvOf(f, p); return [ORG[f][0] + u[0] * PX, ORG[f][1] + u[1] * PX]; }
   // Runs draw(g, x, y, k) in pixels on every face that a ball of radius r round p touches
-  each(p, r, draw, layer = this.a, only) { p = this.flat(p);
+  each(p, r, draw, layer = this.a, only) { p = this.flat(p); r *= this.s;
     const h = this.half, d = [h.z1 - p.z, p.z - h.z0, p.x + h.x, h.x - p.x, p.y + h.y, h.y - p.y];
     for (let f = 0; f < 6; f++) {
-      if (only && !only.includes(f)) continue; const q = Math.max(0, d[f]); if (q >= r) continue;
+      if (only && !only.includes(f)) continue; const q = Math.max(0, d[f]); if (q >= r) continue; this.rev[f]++;
       const [x, y] = this.px(f, p), g = layer.g; g.save(); g.beginPath();
       g.rect(ORG[f][0], ORG[f][1], (f == 2 || f == 3 ? 2 * BY : 2 * BX) * PX, f < 2 ? 2 * BY * PX : ZT * PX); g.clip();
-      g.translate(x, y); g.scale(PX, PX); draw(g, Math.sqrt(1 - (q / r) ** 2), f); g.restore();
+      g.translate(x, y); g.scale(PX * this.s, PX * this.s); draw(g, Math.sqrt(1 - (q / r) ** 2), f); g.restore();
     }
     layer.t.needsUpdate = true;
   }
@@ -65,7 +69,7 @@ export class Skin {
     });
   }
   // One dragged segment of a nail
-  scratch(f, a, b, k = 1, seed = 0) { a = this.flat(a); b = this.flat(b);
+  scratch(f, a, b, k = 1, seed = 0) { this.rev[f]++; a = this.flat(a); b = this.flat(b);
     const [x0, y0] = this.px(f, a), [x1, y1] = this.px(f, b), L = Math.hypot(x1 - x0, y1 - y0); if (L > 260 || L < .4) return; const g = this.a.g, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
     const line = (o, w, c, op) => { g.globalCompositeOperation = op; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0 + nx * o, y0 + ny * o); g.lineTo(x1 + nx * o, y1 + ny * o); g.stroke(); };
     line(0, 5.2, `rgb(0,${40 * k | 0},0)`, 'difference'); line(3.6, 2.2, `rgb(0,${22 * k | 0},0)`, 'lighter'); line(-3.4, 2, `rgb(0,${18 * k | 0},0)`, 'lighter'); line(rnd(-.7, .7), 3, `rgb(${rnd(130, 190) * k | 0},0,0)`, 'lighter');
@@ -187,4 +191,4 @@ export function wearable(mat, skin, { wear = 1, col = '#8f9195', printed = 0, bu
   };
   mat.customProgramCacheKey = () => 'wear' + skin.glass; return mat;
 }
-export const withRest = (g, kz = 1) => { const a = g.attributes.position.clone(); if (kz !== 1) for (let i = 2; i < a.array.length; i += 3) a.array[i] *= kz; g.setAttribute('rest', a); g.computeBoundingSphere(); return g; };
+export const withRest = (g, kz = 1, s = 1) => { const a = g.attributes.position.clone(), q = a.array; if (kz !== 1 || s !== 1) for (let i = 2; i < q.length; i += 3) { q[i] *= kz; q[i - 1] *= s; q[i - 2] *= s; } g.setAttribute('rest', a); g.computeBoundingSphere(); return g; };

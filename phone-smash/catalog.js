@@ -148,6 +148,9 @@ export const PHONES = [
   S('fold8u', 'Galaxy Z Fold8 Ultra', 2026, [158.4, 72.8, 8.9], 2200, 'glass', 'pill3', dot(6.5, 2.33), { col: '#4a3f63', fold: 1, tough: .95, matt: 1 }),
   P('n3310', 'Nokia 3310', 'Nokia', 2000, [113, 48, 22], 25000, 'nokia', 'none', null, { col: '#27355c', tough: 60, note: 'Almost impossible to destroy' }),
 ];
+// Folding phones have a second shape. Books: [width, thickness] opened out. Flips: [height, thickness] folded shut. mm
+const FORM = { duo: [164.6, 5.2], fold1: [117.9, 7.6], fold2: [128.2, 6.9], fold3: [128.1, 6.4], fold4: [130.1, 6.3], fold5: [129.9, 6.1], fold6: [132.6, 5.6], fold7: [143.2, 4.2], fold8: [161.4, 4.5], fold8u: [143.2, 4.2], tri: [214.1, 4], flip1: [87.4, 17.3], flip3: [86.4, 17.1], flip4: [84.9, 17.1], flip5: [85.1, 15.1], flip6: [85.1, 14.9], flip7: [85.5, 13.7], flip8: [85.6, 13] };
+export const otherForm = p => { const f = FORM[p.id]; if (!f) return null; return p.hinge ? { ...p, h: f[0], t: f[1], ch: p.h, shut: 1, hinge: 0, fold: 1, front: ['', 0, 'cover'], face: p.cam === 'flip2' ? '#050506' : p.col } : { ...p, w: f[0], t: f[1], cw: p.w, open: p.fold + 1, fold: 0, front: ['', 0, 'inner'], tough: p.tough * .85 }; };
 export const phone = Object.fromEntries(PHONES.map(p => [p.id, p]));
 export const STARTERS = ['sh100', 'ip1'];
 export const reward = p => Math.max(160, Math.round(p.price * .6));          // money for wrecking it completely
