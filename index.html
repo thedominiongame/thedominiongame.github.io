@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dominion Games</title>
-<meta name="description" content="Dominion Games: play Dominion Royale free in your browser with no download, plus two games for Windows PC: Dominion Royale 2 and Dominion Open World 6.">
+<meta name="description" content="Dominion Games: play Dominion Royale and Phone Smash free in your browser with no download, plus two games for Windows PC: Dominion Royale 2 and Dominion Open World 6.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -262,7 +262,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
         <p class="eyebrow">Dominion Royale · Free in your browser · No download</p>
         <h1>Drop in.<br><span class="hl">Take the zone.</span></h1>
         <p class="lead">Play Dominion Royale straight in your browser. One account keeps your coins, skins and wins on any computer. Got a Windows PC? Dominion Royale 2 is our brand new battle royale to download, and Dominion Open World 6 is a whole city to explore.</p>
-        <div class="chips"><span class="chip"><i></i>Dominion Royale is live</span><span class="chip">3D battle royale</span><span class="chip">Party with friends</span><span class="chip">1v1 mode</span><a class="chip" href="#royale2">Dominion Royale 2 for Windows</a><a class="chip" href="#openworld">Dominion Open World 6 for Windows</a></div>
+        <div class="chips"><span class="chip"><i></i>Dominion Royale is live</span><span class="chip">3D battle royale</span><span class="chip">Party with friends</span><span class="chip">1v1 mode</span><a class="chip" href="phone-smash/">Phone Smash, new</a><a class="chip" href="#royale2">Dominion Royale 2 for Windows</a><a class="chip" href="#openworld">Dominion Open World 6 for Windows</a></div>
         <div class="ctas"><button class="btn gold" type="button" data-auth="up">Create free account</button><a class="btn dim" href="#games">See the games</a></div>
       </div>
       <div class="card in" style="animation-delay:.15s" id="authCard">
@@ -287,8 +287,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 
   <section class="sec pad" id="games">
     <div class="wrap">
-      <div class="sechead reveal"><div><p class="eyebrow">Games</p><h2>Three games to play</h2><p>Dominion Royale runs in your browser with nothing to download. Dominion Royale 2 and Dominion Open World 6 are bigger games that you download to a Windows PC.</p></div></div>
+      <div class="sechead reveal"><div><p class="eyebrow">Games</p><h2>Four games to play</h2><p>Dominion Royale and Phone Smash run in your browser with nothing to download. Dominion Royale 2 and Dominion Open World 6 are bigger games that you download to a Windows PC.</p></div></div>
       <div class="reveal" data-feat></div>
+      <div class="reveal" data-psfeat style="margin-top:16px"></div>
       <div class="reveal" data-r2feat style="margin-top:16px"></div>
       <div class="reveal" data-owfeat style="margin-top:16px"></div>
     </div>
@@ -438,6 +439,12 @@ ${shot('ow-night','Standing on a country road under the stars','Out of town','Le
 </div>
 <div class="ctas" style="margin-top:24px">${owButton()}</div>`;
 };
+/* ---------- Phone Smash (browser game in phone-smash/, no account needed) ---------- */
+const psCard=()=>`<div class="feat ow"><div class="art"><img src="img/ps-smash.webp" width="1280" height="720" alt="An explosion throws a phone across a building site in Phone Smash"></div><div class="info">
+<div class="badges"><span class="badge new">New game</span><span class="badge">Plays in your browser</span><span class="badge">No account needed</span></div>
+<h3>Phone Smash</h3>
+<p>Wreck phones to earn money, then buy better phones to wreck. Start with a hammer and work up to an airstrike. Can you break the Nokia 3310?</p>
+<div class="ctas"><a class="btn gold" href="phone-smash/">Play now</a></div></div></div>`;
 /* ---------- Dominion Royale 2 (Windows download) ----------
    A separate game from the browser Dominion Royale (game.html).
    Paste the download page link between the quotes to switch the button on. */
@@ -535,6 +542,7 @@ let api=FIREBASE_CONFIG?firebaseBackend():demoBackend();
 /* ---------- landing + login ---------- */
 bg($('[data-bg]'));
 $('[data-feat]').innerHTML=featCard(false);$('[data-modes]').innerHTML=modeCards(false);
+$('[data-psfeat]').innerHTML=psCard();
 $('[data-r2feat]').innerHTML=r2Card('<a class="btn dim" href="#royale2">See pictures</a>');$('[data-r2]').innerHTML=r2More();
 $('[data-owfeat]').innerHTML=owCard('<a class="btn dim" href="#openworld">See pictures</a>');$('[data-ow]').innerHTML=owMore();
 let mode='in';
@@ -587,8 +595,8 @@ home:()=>`<section class="feature pad"><div class="bgfx" data-bg></div><div clas
 <div class="now"><b>New</b><span>Party multiplayer</span></div>
 <div class="now"><b>New</b><span>1v1 mode</span></div>
 </div></div></section>
-<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div><div class="reveal" style="margin-top:16px">${r2Card('<a class="btn dim" href="#library">See pictures</a>')}</div><div class="reveal" style="margin-top:16px">${owCard('<a class="btn dim" href="#library">See pictures</a>')}</div></div></section>`,
-library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale plays in your browser. Dominion Royale 2 and Dominion Open World 6 are Windows downloads.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${r2Card()}<div style="margin-top:16px">${owCard()}</div></div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${r2More()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
+<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div><div class="reveal" style="margin-top:16px">${psCard()}</div><div class="reveal" style="margin-top:16px">${r2Card('<a class="btn dim" href="#library">See pictures</a>')}</div><div class="reveal" style="margin-top:16px">${owCard('<a class="btn dim" href="#library">See pictures</a>')}</div></div></section>`,
+library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale and Phone Smash play in your browser. Dominion Royale 2 and Dominion Open World 6 are Windows downloads.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${psCard()}<div style="margin-top:16px">${r2Card()}</div><div style="margin-top:16px">${owCard()}</div></div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${r2More()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
 friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Open lobbies: anyone can join, no codes.</p></div></div>
 <div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="22" r="10" fill="#2a2a31"/><path d="M6 54c0-11 8-18 18-18s18 7 18 18z" fill="#2a2a31"/><circle cx="44" cy="24" r="8" fill="#a4161a"/><path d="M30 54c1-9 7-15 14-15s14 6 14 15z" fill="#e5383b"/></svg>
 <div><h3>How to play online</h3><p>1. Open Dominion Royale and go to the Online tab. 2. Press Quick join, or pick a lobby from the list and press Join. No codes. 3. Want your mates in? Press Host a lobby and they press Join on it. 4. The host picks Battle royale or 1v1 and starts the match.</p><div class="ctas" style="margin-top:16px"><a class="btn" href="game.html?tab=party">Play online</a></div></div></div></div></section>`,
