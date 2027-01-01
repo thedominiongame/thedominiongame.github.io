@@ -20,7 +20,7 @@ export const PEOPLE = [
     gary: { s: 'Gary met a cement truck. I still ring him sometimes. He never picks up.', o: [['Sorry about Gary', 'thanks'], ['I think I drove that truck', 'truck']] },
     truck: { s: 'YOU. It was you. I am going to cry now, and I am charging you for it.', o: [] },
     barely: { s: 'I am crying on the keyboard now. This is my third keyboard this week.', o: [['Can you fix it?', 'price'], ['Ring me when you feel better', 'thanks']] },
-    price: { s: 'I can fix anything. Except a Brikko. Those never break, so I never learned how.', o: [['Deal', 'thanks'], ['I am buying a Brikko', 'nokia']] },
+    price: { s: 'I can fix anything. Except a Nokia. Those never break, so I never learned how.', o: [['Deal', 'thanks'], ['I am buying a Nokia', 'nokia']] },
     nokia: { s: 'Then I will be out of a job. Happy now?', o: [] }, thanks: { s: 'Thank you. That means a lot. Please hold it with two hands from now on.', o: [] } } },
   { id: 'nan', name: 'Nan', col: '#a8479b', pitch: 1.5, rate: .82, steps: {
     start: { s: 'Hello? Who is this? Is this the man about the fridge?', o: [['It is me, Nan', 'me'], ['Yes, the fridge man', 'fridge']] },
@@ -53,8 +53,8 @@ export const PEOPLE = [
     glass: { s: 'Extra crunchy! We did that once. The dentist sent us flowers.', o: [['Just cheese then', 'done']] },
     site: { s: 'The one with the explosions? My driver went there yesterday. He came back with no eyebrows.', o: [['Is he okay?', 'brow'], ['Worth it', 'large']] },
     brow: { s: 'He looks surprised all the time now. Customers love it. Big tips.', o: [['One pizza please', 'done']] }, done: { s: 'Ready in twenty minutes. If nothing blows up. So maybe one hour.', o: [] } } },
-  { id: 'nokia', name: 'Brikko 3310', col: '#27355c', pitch: .1, rate: .8, steps: {
-    start: { s: 'I am Brikko. I have waited since the year two thousand.', o: [['Can I smash you?', 'try'], ['What do you want?', 'want']] },
+  { id: 'nokia', name: 'Nokia 3310', col: '#27355c', pitch: .1, rate: .8, steps: {
+    start: { s: 'I am Nokia. I have waited since the year two thousand.', o: [['Can I smash you?', 'try'], ['What do you want?', 'want']] },
     try: { s: 'You may try. A truck tried. The truck is in hospital.', o: [['I have a rocket launcher', 'rocket'], ['I have a hammer', 'hammer']] },
     hammer: { s: 'How sweet. I use hammers as toothpicks.', o: [['What about a meteor?', 'meteor']] }, rocket: { s: 'I once stopped a rocket. By looking at it.', o: [['What about a meteor?', 'meteor']] },
     meteor: { s: 'Ah. My cousin is coming to visit.', o: [] }, want: { s: 'I want somebody to beat my score in Snake. You will need about twenty five thousand dollars.', o: [['I will save up', 'save'], ['That is a lot', 'save']] }, save: { s: 'Good. My battery is still full. From last year.', o: [] } } },
