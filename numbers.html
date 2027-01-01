@@ -31,7 +31,7 @@ button:disabled{opacity:.6}:focus-visible{outline:3px solid #fff;outline-offset:
 <div class="box" id="msg" role="status"><p>Loading...</p></div>
 <div class="grid" id="grid" hidden></div>
 <div id="foot" hidden><p>You are not counted. This browser is now marked as yours. Open this page once on each phone or computer you play on, so those don't count either.</p>
-<p>Someone who plays Phone Smash on two devices counts as two people, because that game has no login.</p>
+<p>Someone who plays Dominion Phone Smash on two devices counts as two people, because that game has no login.</p>
 <p><a href="./">Back to Dominion Games</a></p></div>
 </main>
 <script src="count.js?v=1"></script>
@@ -40,7 +40,7 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,connectAuthEmulator} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,connectFirestoreEmulator,collection,doc,query,where,getCountFromServer,getDocFromServer,deleteDoc,Timestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=s=>document.querySelector(s);
-const GAMES=[['royale','Dominion Royale','played a match'],['smash','Phone Smash','played'],['royale2','Dominion Royale 2','pressed Download'],['openworld','Dominion Open World 6','pressed Download']];
+const GAMES=[['royale','Dominion Royale','played a match'],['smash','Dominion Phone Smash','played'],['royale2','Dominion Royale 2','pressed Download'],['openworld','Dominion Open World 6','pressed Download']];
 const app=initializeApp({apiKey:'AIzaSyAEOlBBfGLoaEDMNj99ppHBJd0jFU57Qbc',authDomain:'dominion-games.firebaseapp.com',projectId:'dominion-games',appId:'1:363554250594:web:3375b10bb3023e456c163b'});
 const auth=getAuth(app),db=getFirestore(app);
 if(window.DG_EMU){connectAuthEmulator(auth,DG_EMU.auth,{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',DG_EMU.fs)}
