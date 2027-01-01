@@ -73,4 +73,7 @@ button.more{display:none}@media(max-width:820px){.using #panel{width:calc(100% -
 <section id="start" role="dialog" aria-modal="true" aria-label="Pick your first phone" hidden><h2>Pick your first phone</h2><p>Smash it, earn money, buy better phones. The best one is the Nokia 3310.</p><div id="picks"></div><p style="margin-top:16px"><a href="../" style="color:var(--blue)">Back to Dominion Games</a></p></section>
 <div id="load"><span id="loadText">Loading</span><div><i id="bar"></i></div></div>
 <script type="module" src="./main.js"></script>
+<script src="../count.js?v=1"></script>
+<script>/* Counts a person once they really play: the game has loaded, a phone is picked and they press something. */
+for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{if(document.body.classList.contains('on')&&document.getElementById('start').hidden)dgCount('smash')},true)</script>
 </body></html>
