@@ -72,19 +72,29 @@ a{color:inherit}
 .lbar nav{display:flex;gap:6px;margin-right:auto}
 .lbar nav a{color:var(--steel);text-decoration:none;font-family:"Chakra Petch",sans-serif;font-weight:700;padding:10px 12px}
 .lbar nav a:hover{color:#fff}
-.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding-top:100px;padding-bottom:60px;isolation:isolate}
-.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center}
-.hero h1{font-size:clamp(46px,7.4vw,98px);line-height:.92;margin:18px 0 18px;text-transform:uppercase}
-.hero h1 .hl{background:linear-gradient(100deg,#f2a531,#ffd23f 40%,#fff8da 50%,#ffd23f 60%,#f2a531) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.hero{position:relative;min-height:100svh;display:grid;align-items:center;padding-top:100px;padding-bottom:48px;isolation:isolate}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{font-size:clamp(40px,5.4vw,76px);line-height:.95;margin:12px 0;text-transform:uppercase}
+.hl{background:linear-gradient(100deg,#f2a531,#ffd23f 40%,#fff8da 50%,#ffd23f 60%,#f2a531) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 @keyframes shine{to{background-position:-250% 0}}
-.hero .lead{color:var(--steel);font-size:clamp(17px,1.5vw,20px);max-width:46ch}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 28px}
-.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:#ffffff10;border:1px solid #ffffff1c;font-weight:700;font-size:14px;backdrop-filter:blur(6px)}
-.chip i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.hero .lead{color:var(--steel);font-size:clamp(16px,1.4vw,19px);max-width:80ch}
+/* one tile per game, all the same size */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.tile{display:flex;flex-direction:column;background:#121216f2;border:1px solid #ffffff1c;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.tile:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 20px 50px #000a}
+.tile .pic{display:block;aspect-ratio:4/3;overflow:hidden;background:#0d0d10}
+.tile .pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.tile:hover .pic img{transform:scale(1.06)}
+.tile .meta{flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 18px 10px}
+.tile h2{font-size:22px}
+.tile p{color:var(--steel);font-size:15px;line-height:1.45}
+.tile .btn{width:100%;margin-top:auto;padding:0 18px}
+.tile .more{display:flex;align-items:center;justify-content:center;min-height:36px;color:var(--muted);font-size:14px}
+.tile a.more:hover{color:var(--ink)}
+/* log in */
+.login .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,420px);gap:clamp(28px,5vw,80px);align-items:center}
+.login .lead{color:var(--steel);font-size:clamp(17px,1.5vw,20px);max-width:46ch;margin-top:14px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
-.scrollhint{position:absolute;left:50%;bottom:20px;z-index:2;translate:-50% 0;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;display:grid;justify-items:center;gap:6px}
-.scrollhint::after{content:"";width:2px;height:28px;background:linear-gradient(var(--red),transparent);animation:hint 1.6s ease-in-out infinite}
-@keyframes hint{50%{transform:translateY(8px)}}
 
 /* login card */
 .card{position:relative;background:#0e0e12e8;border:1px solid #ffffff1c;padding:clamp(22px,3vw,32px);backdrop-filter:blur(14px);box-shadow:0 30px 80px #000c}
@@ -179,15 +189,6 @@ section.sec{position:relative;padding-block:clamp(50px,7vw,100px)}
 .drop-menu button{text-align:left;background:none;border:0;min-height:44px;padding:0 14px}
 .drop-menu button:hover{background:var(--panel2)}
 .view{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
-.feature{position:relative;min-height:min(70vh,620px);display:flex;align-items:end;padding-block:clamp(28px,5vw,64px);border-bottom:1px solid var(--line);isolation:isolate}
-.feature .wrap{position:relative;z-index:2}
-.feature h1{font-size:clamp(46px,7vw,90px);text-transform:uppercase;line-height:.92;margin:14px 0}
-.feature p{color:var(--steel);font-size:18px;max-width:46ch;margin-bottom:24px}
-.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:28px;max-width:800px}
-.road div{background:#121216cc;padding:12px 14px;border-top:2px solid var(--line);backdrop-filter:blur(6px)}
-.road div.now{border-top-color:var(--red)}
-.road b{display:block;font-family:"Chakra Petch",sans-serif;font-size:15px}
-.road span{font-size:13px;color:var(--muted)}
 .empty{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:clamp(20px,3vw,32px)}
 .empty p{color:var(--muted);margin-top:6px;max-width:56ch}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
@@ -203,13 +204,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 
 @media (max-width:1180px){.lbar nav{display:none}.lbar .brand{margin-right:auto}}
 @media (max-width:900px){
-.hero .wrap{grid-template-columns:minmax(0,1fr)}
+.login .wrap{grid-template-columns:minmax(0,1fr)}
 .lbar nav{display:none}
 .feat{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}
 .feat .art::after{background:linear-gradient(0deg,var(--panel),transparent 50%)}
-.road{grid-template-columns:repeat(2,minmax(0,1fr))}
 .top .brand .wm{display:none}}
-@media (max-width:620px){.shots,.owinfo,.vs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1080px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .pic{aspect-ratio:16/9}}
+@media (max-width:620px){.hero{padding-top:92px}.tiles{gap:10px;margin-top:20px}.tile p{display:none}.tile .pic{aspect-ratio:4/3}.tile .meta{padding:12px 10px 4px}.tile h2{font-size:17px}.tile .btn{font-size:16px;min-height:46px;padding:0 10px}.tile .more{font-size:13px;min-height:44px;text-align:center}.tile .badges{gap:4px}.tile .badge{font-size:10px;padding:5px 6px;letter-spacing:.04em}.shots,.owinfo,.vs{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.lbar .wm{white-space:normal;font-size:18px}.coins span{display:none}.me span:last-child{display:none}.lbar .btn.dim{display:none}.stats b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -250,7 +251,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 <div id="auth" hidden>
   <header class="lbar pad">
     <a class="brand" href="#top"><svg width="40" height="40"><use href="#sigil"/></svg><span class="wm">DOMINION GAMES</span></a>
-    <nav aria-label="Site"><a href="#games">Games</a><a href="#modes">Modes</a><a href="#royale2">Dominion Royale 2</a><a href="#openworld">Open World 6</a><a href="#why">Why play</a></nav>
+    <nav aria-label="Site"><a href="#top">Games</a><a href="#modes">Modes</a><a href="#royale2">Dominion Royale 2</a><a href="#openworld">Open World 6</a><a href="#why">Why play</a></nav>
     <button class="btn dim sm" type="button" data-auth="in">Log in</button>
     <button class="btn sm" type="button" data-auth="up">Sign up free</button>
   </header>
@@ -259,13 +260,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
     <div class="bgfx" data-bg></div>
     <div class="wrap">
       <div class="in">
-        <p class="eyebrow">Dominion Royale · Free in your browser · No download</p>
-        <h1>Drop in.<br><span class="hl">Take the zone.</span></h1>
-        <p class="lead">Play Dominion Royale straight in your browser. One account keeps your coins, skins and wins on any computer. Got a Windows PC? Dominion Royale 2 is our brand new battle royale to download, and Dominion Open World 6 is a whole city to explore.</p>
-        <div class="chips"><span class="chip"><i></i>Dominion Royale is live</span><span class="chip">3D battle royale</span><span class="chip">Party with friends</span><span class="chip">1v1 mode</span><a class="chip" href="phone-smash/">Phone Smash, new</a><a class="chip" href="#royale2">Dominion Royale 2 for Windows</a><a class="chip" href="#openworld">Dominion Open World 6 for Windows</a></div>
-        <div class="ctas"><button class="btn gold" type="button" data-auth="up">Create free account</button><a class="btn dim" href="#games">See the games</a></div>
+        <p class="eyebrow">Dominion Games · All free</p>
+        <h1>Pick a <span class="hl">game.</span></h1>
+        <p class="lead">Two play right here in your browser. Two are bigger games you download to a Windows PC.</p>
       </div>
-      <div class="card in" style="animation-delay:.15s" id="authCard">
+      <div class="tiles in" style="animation-delay:.1s" id="games" data-tiles></div>
+    </div>
+  </section>
+
+  <section class="sec pad login" id="login">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Dominion Royale account</p>
+        <h2 style="margin-top:12px">One account keeps your stuff</h2>
+        <p class="lead">You need a free account to play Dominion Royale. It keeps your coins, skins and wins on any computer. The other three games don't need one.</p>
+      </div>
+      <div class="card" id="authCard">
         <div class="tabs" role="tablist">
           <button role="tab" id="tIn" aria-selected="true">Log in</button>
           <button role="tab" id="tUp" aria-selected="false">Create account</button>
@@ -281,17 +291,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
         <p class="free"><svg width="20" height="20"><use href="#coin"/></svg><span><b>Free forever.</b> Earn coins by playing, not paying.</span></p>
         <p class="demo" id="demoNote" hidden>Demo mode: Firebase isn't connected yet, so this account is only saved in this browser.</p>
       </div>
-    </div>
-    <a class="scrollhint" href="#games">Scroll</a>
-  </section>
-
-  <section class="sec pad" id="games">
-    <div class="wrap">
-      <div class="sechead reveal"><div><p class="eyebrow">Games</p><h2>Four games to play</h2><p>Dominion Royale and Phone Smash run in your browser with nothing to download. Dominion Royale 2 and Dominion Open World 6 are bigger games that you download to a Windows PC.</p></div></div>
-      <div class="reveal" data-feat></div>
-      <div class="reveal" data-psfeat style="margin-top:16px"></div>
-      <div class="reveal" data-r2feat style="margin-top:16px"></div>
-      <div class="reveal" data-owfeat style="margin-top:16px"></div>
     </div>
   </section>
 
@@ -477,8 +476,19 @@ ${shot('dr2-pass','The Battle Pass screen with a free row and a premium row','Ba
 </div>
 <div class="ctas" style="margin-top:24px">${r2Button()}</div>`;
 };
+/* ---------- front page: one tile for every game ----------
+   To add a game, add one more t(...) line. */
+const gameTiles=(signedIn)=>{
+  const ext=u=>`href="${esc(u)}" target="_blank" rel="noopener"`,up='href="#login" data-auth="up"';
+  const t=(img,alt,where,title,text,go,label,more)=>`<article class="tile"><a class="pic" ${go} tabindex="-1"><img src="img/${img}.webp" alt="${alt}"></a><div class="meta"><div class="badges"><span class="badge">${where}</span></div><h2>${title}</h2><p>${text}</p><a class="btn gold" ${go}>${label}</a>${more}</div></article>`;
+  const more=(h,l)=>`<a class="more" href="${h}">${l}</a>`;
+  return t('dr-match','Two players face off in a town in Dominion Royale','Browser','Dominion Royale','Land on the island, loot, build forts and be the last one standing. Play bots or friends.',signedIn?'href="game.html"':up,signedIn?'Play now':'Play free',signedIn?more('game.html?tab=party','Play online'):more('#modes','See the modes'))
+    +t('dr2-fight','Firing a rifle at another player in front of the city in Dominion Royale 2','Windows PC','Dominion Royale 2','Our new battle royale. Jump off the balloon bus and beat up to 50 bots and the storm.',ext(R2_DOWNLOAD_URL),'Download',more(signedIn?'#library':'#royale2','Pictures and info'))
+    +t('ow-cars','Three supercars on the beach road in Dominion Open World 6','Windows PC','Dominion Open World 6','A whole city to mess around in. Drive, fly, race, fish, buy a house or run from the police.',ext(OW_DOWNLOAD_URL),'Download',more(signedIn?'#library':'#openworld','Pictures and info'))
+    +t('ps-smash','An explosion throws a phone across a building site in Phone Smash','Browser','Phone Smash','Wreck phones to earn money, then buy better phones to wreck. Can you break the Nokia 3310?','href="phone-smash/"','Play now','<span class="more">No account needed</span>');
+};
 const modeCards=(signedIn)=>{
-  const m=(c,art,title,desc,href,tag)=>`<a class="mode" style="--c:${c}" ${signedIn?`href="${href}"`:'href="#top" data-auth="up"'}><div class="pic">${art}<span class="play">${signedIn?'Play':'Sign up'} ›</span></div><div class="meta"><div class="badges">${tag}</div><h3>${title}</h3><p>${desc}</p></div></a>`;
+  const m=(c,art,title,desc,href,tag)=>`<a class="mode" style="--c:${c}" ${signedIn?`href="${href}"`:'href="#login" data-auth="up"'}><div class="pic">${art}<span class="play">${signedIn?'Play':'Sign up'} ›</span></div><div class="meta"><div class="badges">${tag}</div><h3>${title}</h3><p>${desc}</p></div></a>`;
   return m('#e5383b',ART.royale(),'Battle royale','You and up to 50 bots or friends. Last one standing wins.','game.html','<span class="badge">Solo or party</span>')
     +m('#3d8bff',ART.duel(),'1v1','Same loadout, small storm, no hiding. Fight a bot or a friend.','game.html?mode=duel','<span class="badge new">New</span>')
     +m('#ffd23f',ART.party(),'Online','Join anyone\'s lobby or host your own. No codes needed.','game.html?tab=party','<span class="badge new">New</span>')
@@ -541,10 +551,9 @@ let api=FIREBASE_CONFIG?firebaseBackend():demoBackend();
 
 /* ---------- landing + login ---------- */
 bg($('[data-bg]'));
-$('[data-feat]').innerHTML=featCard(false);$('[data-modes]').innerHTML=modeCards(false);
-$('[data-psfeat]').innerHTML=psCard();
-$('[data-r2feat]').innerHTML=r2Card('<a class="btn dim" href="#royale2">See pictures</a>');$('[data-r2]').innerHTML=r2More();
-$('[data-owfeat]').innerHTML=owCard('<a class="btn dim" href="#openworld">See pictures</a>');$('[data-ow]').innerHTML=owMore();
+$('[data-tiles]').innerHTML=gameTiles(false);$('[data-modes]').innerHTML=modeCards(false);
+$('[data-r2]').innerHTML=r2More();
+$('[data-ow]').innerHTML=owMore();
 let mode='in';
 function setMode(m){
   mode=m;
@@ -557,7 +566,7 @@ function setMode(m){
 $('#tIn').addEventListener('click',()=>setMode('in'));
 $('#tUp').addEventListener('click',()=>setMode('up'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b||$('#auth').hidden)return;e.preventDefault();setMode(b.dataset.auth);
-  $('#top').scrollIntoView({behavior:'smooth'});setTimeout(()=>($(b.dataset.auth==='up'?'#aName':'#aEmail')).focus({preventScroll:true}),450)});
+  $('#login').scrollIntoView({behavior:'smooth'});setTimeout(()=>($(b.dataset.auth==='up'?'#aName':'#aEmail')).focus({preventScroll:true}),450)});
 $('#authF').addEventListener('submit',async e=>{
   e.preventDefault();
   const name=$('#aName').value.trim(),email=$('#aEmail').value.trim(),pass=$('#aPass').value,err=$('#aErr'),go=$('#aGo');
@@ -584,18 +593,11 @@ watch(document);
 /* ---------- launcher ---------- */
 let me=null;
 const V={
-home:()=>`<section class="feature pad"><div class="bgfx" data-bg></div><div class="wrap">
+home:()=>`<section class="hero pad" style="min-height:0;padding-top:40px"><div class="bgfx" data-bg></div><div class="wrap">
 <p class="eyebrow">Welcome back, ${esc(me.name)}</p>
-<h1>Dominion<br>Royale</h1>
-<p>Battle royale, 1v1s and parties with friends. Your coins and skins are waiting in the lobby.</p>
-<div class="ctas"><a class="btn gold" href="game.html">Play now</a><a class="btn dim" href="game.html?mode=duel">Quick 1v1</a><a class="btn dim" href="game.html?tab=party">Play online</a></div>
-<div class="road">
-<div class="now"><b>Done</b><span>3D map, loot and bots</span></div>
-<div class="now"><b>Done</b><span>Building and editing</span></div>
-<div class="now"><b>New</b><span>Party multiplayer</span></div>
-<div class="now"><b>New</b><span>1v1 mode</span></div>
-</div></div></section>
-<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Modes</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div><div class="reveal" style="margin-top:16px">${psCard()}</div><div class="reveal" style="margin-top:16px">${r2Card('<a class="btn dim" href="#library">See pictures</a>')}</div><div class="reveal" style="margin-top:16px">${owCard('<a class="btn dim" href="#library">See pictures</a>')}</div></div></section>`,
+<h1>Pick a <span class="hl">game.</span></h1>
+<div class="tiles">${gameTiles(true)}</div></div></section>
+<section class="sec pad"><div class="wrap"><div class="sechead reveal"><div><p class="eyebrow">Dominion Royale</p><h2>Jump straight in</h2></div></div><div class="modes reveal">${modeCards(true)}</div></div></section>`,
 library:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Games</p><h2>Your games</h2><p>Dominion Royale and Phone Smash play in your browser. Dominion Royale 2 and Dominion Open World 6 are Windows downloads.</p></div></div>${featCard(true)}<div class="modes" style="margin-block:16px">${modeCards(true)}</div>${psCard()}<div style="margin-top:16px">${r2Card()}</div><div style="margin-top:16px">${owCard()}</div></div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${r2More()}</div></section><section class="sec pad" style="padding-top:0"><div class="wrap">${owMore()}</div></section>`,
 friends:()=>`<section class="sec pad"><div class="wrap"><div class="sechead"><div><p class="eyebrow">Friends</p><h2>Play with friends</h2><p>Open lobbies: anyone can join, no codes.</p></div></div>
 <div class="empty"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="22" r="10" fill="#2a2a31"/><path d="M6 54c0-11 8-18 18-18s18 7 18 18z" fill="#2a2a31"/><circle cx="44" cy="24" r="8" fill="#a4161a"/><path d="M30 54c1-9 7-15 14-15s14 6 14 15z" fill="#e5383b"/></svg>
